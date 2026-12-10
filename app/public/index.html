@@ -5,50 +5,51 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Skills</title>
-  <link rel="stylesheet" href="vendor/framework7-bundle.min.css">
-  <link rel="stylesheet" href="vendor/framework7-icons.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" id="app-styles">
+  <script>
+    if (/^\/apps\/[^/]+$/.test(location.pathname)) {
+      history.replaceState(null, '', location.pathname + '/' + location.search + location.hash);
+    }
+    document.querySelector('#app-styles').href = './style.css';
+  </script>
 </head>
 <body>
-  <div id="app">
-    <aside class="panel panel-left panel-cover panel-init" aria-label="Library">
-      <div class="view"><div class="page">
-        <div class="navbar"><div class="navbar-inner"><div class="title">Library</div></div></div>
-        <div class="page-content"><div id="library"></div></div>
-      </div></div>
-    </aside>
-    <main class="view view-main">
-      <div class="page">
-        <div class="navbar"><div class="navbar-inner">
-          <div class="left">
-            <button class="link panel-open sidebar-toggle" data-panel=".panel-left" aria-label="Library"><i class="f7-icons" aria-hidden="true">sidebar_left</i></button>
-            <button class="link detail-back" data-action="back" aria-label="Back"><i class="f7-icons" aria-hidden="true">chevron_left</i></button>
-          </div>
-          <div class="title">Skills</div>
-          <div class="right">
-            <button class="link list-action" data-action="add-skill" aria-label="Add Skill"><i class="f7-icons" aria-hidden="true">plus</i></button>
-            <button class="link detail-action" data-action="edit" aria-label="Edit"><i class="f7-icons" aria-hidden="true">square_pencil</i></button>
-            <button class="link detail-action" data-action="more" aria-label="Skill actions"><i class="f7-icons" aria-hidden="true">ellipsis</i></button>
-          </div>
-        </div></div>
-        <div class="page-content workspace">
-          <section class="skill-list" aria-label="Skills">
-            <div id="list-heading"></div>
-            <form class="searchbar searchbar-inline" role="search">
-              <div class="searchbar-inner"><div class="searchbar-input-wrap">
-                <input type="search" id="search" aria-label="Find a skill" placeholder="Find a skill">
-                <i class="searchbar-icon"></i><span class="input-clear-button"></span>
-              </div></div>
-            </form>
-            <div id="skill-list"></div>
-          </section>
-          <section class="skill-detail" id="skill-detail" aria-label="Skill"></section>
-        </div>
-      </div>
+  <ui-window draws-system-chrome="false" tint-color="var(--accent)">
+    <main id="app" data-page="library">
+      <aside class="library" aria-label="Library">
+        <header class="toolbar"><h1 tabindex="-1">Library</h1></header>
+        <div id="library" class="pane-content"></div>
+      </aside>
+      <section class="skill-list" aria-label="Skills">
+        <header class="toolbar list-bar">
+          <ui-button class="library-toggle" configuration="plain" image="sidebar" data-action="library" aria-label="Library"></ui-button>
+          <div id="list-heading" class="list-heading"></div>
+          <ui-button configuration="plain" image="magnifying-glass" data-action="search" aria-controls="search-box" aria-expanded="false" aria-label="Find a skill"></ui-button>
+          <ui-button configuration="plain" image="plus" data-action="add-skill" aria-label="Add Skill"></ui-button>
+        </header>
+        <div id="search-box" hidden><input type="search" id="search" aria-label="Find a skill" placeholder="Find a skill"></div>
+        <div id="skill-list" class="pane-content"></div>
+      </section>
+      <section class="skill-detail" aria-label="Skill">
+        <header class="toolbar detail-bar">
+          <ui-button class="detail-back" configuration="plain" image="caret-left" data-action="back" aria-label="Back"></ui-button>
+          <h2 id="detail-heading" tabindex="-1">Skill</h2>
+          <div id="detail-actions"></div>
+        </header>
+        <div id="skill-detail" class="pane-content"></div>
+      </section>
+      <button class="scrim" type="button" data-action="library" aria-label="Close Library" tabindex="-1"></button>
+      <div id="toast" role="status"></div>
     </main>
-  </div>
-  <script src="vendor/framework7-bundle.min.js"></script>
-  <script src="vendor/markdown-it.min.js"></script>
-  <script type="module" src="app.js"></script>
+    <dialog id="editor" aria-labelledby="editor-title"></dialog>
+    <dialog id="prompt" aria-labelledby="prompt-title"></dialog>
+  </ui-window>
+  <script>
+    const markdown = document.createElement('script');
+    markdown.src = './vendor/markdown-it.min.js';
+    markdown.onload = markdown.onerror = () => import('./app.js');
+    document.head.append(markdown);
+  </script>
 </body>
 </html>

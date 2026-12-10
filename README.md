@@ -1,25 +1,33 @@
 # NeoCloud Skills
 
-Skills keeps text bundles consisting of one protected SKILL.md and zero or more other text files. Users can read Markdown or source, browse tags, and edit each file with an explicit save. The agent endpoints list and retrieve skill content without modifying it.
+Skills keeps text bundles consisting of one protected SKILL.md and zero or more other text files. Read Markdown or source, browse or search by name and description within a tag, and save files individually. The read-only agent endpoints list and retrieve skill content.
 
-## Run locally
+## Run and build
+
+```sh
+neocloud dev app
+```
+
+A clean checkout carries Fleet UIKit and Markdown-it. Regenerate the browser assets when changing the Fleet entry, build script or locked dependencies.
 
 ```sh
 npm ci --ignore-scripts
 npm run build
-neocloud dev app
 ```
 
-The app stores its own files in PostgreSQL. It uses NeoCloud's HTTP, SQL, YAML, JSON and Unicode modules. Framework7 and Markdown-it are locked by package-lock.json and bundled in the release archive.
-
-Run the functional tests on a disposable deployment. The tests create and delete one skill.
+Skills uses site-local PostgreSQL and the permissions declared in `app/neocloud.json`. The release workflow builds the NeoCloud source archive. To build a sealed Linux app with the published neoc 0.4.0-alpha.2 CLI, run:
 
 ```sh
+neoc build --project app --target linux_x64 --out dist
+```
+
+Install the archive on a scratch NeoCloud node and grant its declared APIs, including `@neoc/yaml` for skill front matter. Skills supports both `/apps/skills` and `/apps/skills/`.
+
+## Verify
+
+```sh
+python3 scripts/check_requirements.py requirements
 SKILLS_TEST_API=http://127.0.0.1:8080/apps/skills/api/ python3 -m unittest discover -s tests
 ```
 
-## Port status
-
-The prerelease supports skill and file creation, rename and deletion, reading and explicit per-file saves, tag filtering, search, copying text and read-only agent operations. API checks cover independent file revisions, protections on SKILL.md, prohibited paths and historical agent response copies. Browser checks cover the matched viewports, Markdown preview, source and save.
-
-Full assistive-technology, hardware keyboard, touch and extended malformed input checks remain open. The browser chrome, spacing, and tag styles diverge from UIKit. See the [approval evidence](requirements/approval/index.md) and [requirements vault](requirements/index.md).
+Run against a disposable deployment. The API tests create and delete a skill and exercise independent file revisions, SKILL.md protections, path validation and read-only agent responses. See the [requirements vault](requirements/index.md) and the [approved iPhone and iPad baseline](requirements/approval/index.md).

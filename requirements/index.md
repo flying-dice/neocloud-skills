@@ -38,6 +38,8 @@ Grounded in the user's brief (people browse, read, author and edit; agents also 
 - [Agent skills](designs/001-agent-skills.md) (API proposal)
 - [Skills window](designs/002-skills-window.md) (UI; UIKit reference app on iOS 18 in [prototype/uikit](prototype/uikit/))
 
+- [Fleet Skills migration](designs/003-fleet-skills.md)
+
 ## Decisions
 
 - [Keep agent access read-only](decisions/001-keep-agent-access-read-only.md)

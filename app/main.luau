@@ -1,8 +1,8 @@
-local http = require("neocloud:http")
-local sql = require("neocloud:sql")
-local json = require("lib:json")
-local unicode = require("lib:unicode")
-local yaml = require("vnd:serde_yaml")
+local http = require("@neocloud/http")
+local sql = require("@neocloud/sql")
+local json = require("@neoc/json")
+local unicode = require("@neoc/unicode")
+local yaml = require("@neoc/yaml")
 
 local SCHEMA = [[
 CREATE TABLE IF NOT EXISTS skills (
