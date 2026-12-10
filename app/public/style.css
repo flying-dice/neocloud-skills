@@ -91,7 +91,7 @@ ui-button::part(content) { justify-content: center; min-height: inherit; }
 .file-path .ellipsis { flex: 0 1 auto; }
 .file-path > :last-child { flex: none; white-space: nowrap; }
 
-.mode-tabs { display: block; width: 100%; margin-block: 0 16px; }
+.mode-tabs { display: flex; width: 100%; margin-block: 0 16px; }
 .mode-tabs::part(background), .mode-tabs::part(selection) { border-radius: 99px; overflow: hidden; }
 .reading { line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
 .reading h1 { margin: 0 0 9px; font-size: 22px; line-height: 1.2; }
@@ -167,6 +167,7 @@ dialog .danger { color: var(--danger); }
   .more-action { min-width: 26px; }
   .paper { padding-top: 19px; }
   .skill-title h1 { font-size: 27px; }
+  .reading > p { font-size: 17px; margin-block: 12px; }
   .skill-row { padding-inline: 12px; }
   .row-description { font-size: 15px; }
   .row-tags, .row-meta { font-size: 13px; }
