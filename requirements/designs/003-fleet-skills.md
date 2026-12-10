@@ -7,3 +7,12 @@ The approved [Skills iPhone and iPad baseline](../approval/index.md) governs the
 - Add, edit, rename, copy and delete work against the app endpoints. Refused writes retain the current draft and show the server's reason. The read-only agent operations preserve their existing responses.
 - The same build starts at the ordinary and slashless app mount. The checkout and packaged app carry the Fleet controls and Markdown renderer locally.
 - The wide reader opens the first skill by default. Compact launches open Library unless a skill link was supplied. Search is available from the list toolbar and keeps its state across reading navigation.
+
+## Installed app review
+
+The iPad captures show the full library, list and reader. The iPhone captures show the same skill reached through compact navigation. The browser review exercised touch and keyboard controls, tag filtering and search, and recovery of a draft after a refused save.
+
+| Device | Light | Dark |
+| --- | --- | --- |
+| iPad | [Light reader](images/skills-fleet-ipad-light.png) | [Dark reader](images/skills-fleet-ipad-dark.png) |
+| iPhone | [Light reader](images/skills-fleet-iphone-light.png) | [Dark reader](images/skills-fleet-iphone-dark.png) |
