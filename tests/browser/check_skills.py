@@ -1,0 +1,277 @@
+"""Browser acceptance against the actual packaged Skills frontend."""
+
+import argparse
+from pathlib import Path
+import re
+
+from playwright.sync_api import expect, sync_playwright
+
+from fixture import BODY, ROOT, Skills, serve
+
+
+def button(page, name):
+    return page.get_by_role('button', name=name, exact=True)
+
+
+def tab(page, name):
+    return page.get_by_role('tab', name=name, exact=True)
+
+
+def row(page, text):
+    return page.locator('#library').get_by_role('button', name=text).filter(visible=True)
+
+
+def skill(page, name):
+    return page.locator('#skill-list').get_by_role('button').filter(has_text=name)
+
+
+def action(page, name):
+    button(page, 'Skill actions').click()
+    submit(page, name)
+
+
+def submit(page, name):
+    page.locator('#prompt').get_by_role('button', name=name, exact=True).click()
+
+
+def no_overflow(page):
+    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    assert page.evaluate('visualViewport.scale === 1')
+
+
+def browse(page, url):
+    page.goto(url)
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    expect(skill(page, 'tidy-notes')).to_be_visible()
+    assert page.locator('#skill-list').get_by_role('button').count() == 2
+    button(page, 'Find a skill').click()
+    query = page.get_by_role('searchbox', name='Find a skill')
+    query.fill('REPEATABLE')
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    expect(skill(page, 'tidy-notes')).to_have_count(0)
+    query.fill('missing phrase')
+    expect(page.locator('#skill-list')).to_contain_text('missing phrase')
+    query.fill('')
+    row(page, re.compile('^quality')).click()
+    expect(page.get_by_role('heading', name='quality')).to_be_visible()
+    expect(skill(page, 'tidy-notes')).to_have_count(0)
+    target = skill(page, 'launch-checks')
+    target.focus()
+    page.keyboard.press('Enter')
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    expect(page.locator('#skill-detail article')).to_contain_text('Literal HTML')
+    expect(page.locator('#skill-detail [data-test-raw]')).to_have_count(0)
+    expect(page.get_by_text('Operations', exact=False)).to_be_visible()
+    expect(page.get_by_text('Repeatable launch checks', exact=True).last).to_be_visible()
+    expect(page.locator('#skill-detail textarea')).to_have_count(0)
+    button(page, 'Copy Text').click()
+    expect(page.get_by_role('status').filter(has_text=re.compile('copied', re.I))).to_be_visible()
+    assert page.evaluate('window.copiedSkillText') == ROOT + BODY
+    tab(page, 'Source').click()
+    expect(page.locator('#skill-detail article')).to_contain_text('version: 2.1')
+    expect(page.locator('#skill-detail article')).to_contain_text('description: Repeatable launch checks')
+    button(page, 'Open guides/review.md').click()
+    expect(page.get_by_role('heading', name='Team review')).to_be_visible()
+    tab(page, 'Source').click()
+    expect(page.locator('#skill-detail article')).to_contain_text('# Team review')
+    no_overflow(page)
+
+
+def touch_reading(page, url, output, label):
+    page.goto(url)
+    row(page, re.compile('^All Skills')).tap()
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    skill(page, 'launch-checks').tap()
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    pre = page.locator('#skill-detail pre')
+    assert pre.evaluate('(el) => el.scrollWidth > el.clientWidth')
+    no_overflow(page)
+    if output:
+        page.screenshot(path=output / f'{label}.png')
+    tab(page, 'Source').tap()
+    expect(page.locator('#skill-detail article')).to_contain_text('version: 2.1')
+    no_overflow(page)
+    button(page, 'Open logs/check.txt').tap()
+    expect(page.locator('#skill-detail article')).to_contain_text('second line')
+    expect(tab(page, 'Preview')).to_have_count(0)
+    page.get_by_role('button', name=re.compile('^Back(?:$| to launch-checks)')).filter(visible=True).tap()
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    button(page, 'Back').tap()
+    expect(skill(page, 'launch-checks')).to_have_attribute('aria-pressed', 'true')
+    expect(page.locator('#skill-detail')).not_to_be_visible()
+    button(page, 'Library').tap()
+    expect(row(page, re.compile('^All Skills'))).to_be_visible()
+
+
+def tablet_library(page, url):
+    page.goto(url + '/')
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    skill(page, 'launch-checks').tap()
+    expect(skill(page, 'tidy-notes')).to_be_visible()
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    button(page, 'Library').tap()
+    row(page, re.compile('^release')).tap()
+    expect(page.get_by_role('heading', name='release')).to_be_visible()
+    expect(skill(page, 'tidy-notes')).to_have_count(0)
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    no_overflow(page)
+
+
+def recovery(page, url, api):
+    api.failures['GET', '/api/skills'] = (503, 'The skill library is offline.')
+    page.goto(url)
+    expect(page.get_by_text('The skill library is offline.', exact=True).filter(visible=True).first).to_be_visible()
+    button(page, 'Try Again').click()
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    skill(page, 'launch-checks').click()
+    action(page, 'Edit')
+    draft = page.get_by_role('textbox', name='File text')
+    original = ROOT + BODY
+    expect(draft).to_have_value(original)
+    expect(button(page, 'Save')).to_be_disabled()
+    draft.fill('x' * 200_001)
+    expect(button(page, 'Save')).to_be_disabled()
+    expect(page.locator('#editor footer')).to_contain_text('200,000')
+    draft.fill(original + '\n## Verify the report\n')
+    api.failures['PATCH', '/api/skills/1/files/11'] = (503, 'The host refused this save.')
+    button(page, 'Save').click()
+    expect(page.get_by_role('alert').filter(has_text='The host refused this save.')).to_be_visible()
+    expect(draft).to_have_value(original + '\n## Verify the report\n')
+    assert api.skills[1]['files'][0]['text'] == original
+    draft.fill(original + '\n## Updated report\n')
+    expect(page.get_by_text('The host refused this save.', exact=True)).to_have_count(0)
+    page.keyboard.press('Escape')
+    submit(page, 'Keep Editing')
+    expect(draft).to_have_value(original + '\n## Updated report\n')
+    tab(page.locator('#editor'), 'Preview').click()
+    expect(page.get_by_role('heading', name='Updated report')).to_be_visible()
+    button(page, 'Save').click()
+    expect(page.get_by_role('heading', name='Updated report')).to_be_visible()
+    expect(draft).to_have_count(0)
+    assert api.skills[1]['files'][0]['revision'] == 2
+    assert api.skills[1]['files'][1]['text'].startswith('# Team review')
+    action(page, 'Edit')
+    draft.fill('A draft to discard')
+    button(page, 'Cancel').filter(visible=True).last.click()
+    submit(page, 'Discard Changes')
+    expect(draft).to_have_count(0)
+    expect(page.get_by_role('heading', name='Updated report')).to_be_visible()
+    page.reload()
+    skill(page, 'launch-checks').click()
+    expect(page.get_by_role('heading', name='Updated report')).to_be_visible()
+
+
+def author(page, url, api):
+    page.goto(url)
+    expect(skill(page, 'launch-checks')).to_be_visible()
+    button(page, 'Add Skill').click()
+    name = page.get_by_label('Name', exact=True)
+    expect(name).to_be_visible()
+    expect(button(page, 'Add').last).to_be_disabled()
+    name.fill('launch-checks')
+    submit(page, 'Add')
+    expect(page.get_by_role('alert').filter(has_text='launch-checks')).to_be_visible()
+    name.fill('ops-guide')
+    page.get_by_label('Description', exact=True).fill('Notes: "Ready"')
+    submit(page, 'Add')
+    expect(skill(page, 'ops-guide')).to_be_visible()
+    expect(page.locator('#skill-detail')).to_contain_text('Notes: "Ready"')
+    action(page, 'Rename Skill')
+    expect(name).to_have_value('ops-guide')
+    name.fill('ops-reference')
+    submit(page, 'Rename')
+    expect(skill(page, 'ops-reference')).to_be_visible()
+    action(page, 'Add File')
+    path = page.get_by_label('Path', exact=True)
+    path.fill('../outside')
+    expect(page.get_by_role('alert').filter(has_text=re.compile('path', re.I))).to_be_visible()
+    expect(button(page, 'Add')).to_be_disabled()
+    path.fill('docs/workflow.md')
+    submit(page, 'Add')
+    draft = page.get_by_role('textbox', name='File text')
+    expect(draft).to_be_visible()
+    draft.fill('# Release workflow')
+    button(page, 'Save').click()
+    expect(page.get_by_role('heading', name='Release workflow')).to_be_visible()
+    action(page, 'Rename File')
+    expect(path).to_have_value('docs/workflow.md')
+    path.fill('docs/steps.md')
+    submit(page, 'Rename')
+    expect(page.locator('#skill-detail').get_by_role('heading', name='docs/steps.md')).to_be_visible()
+    action(page, 'Delete File')
+    expect(page.get_by_text(re.compile('Delete.*docs/steps.md'))).to_be_visible()
+    submit(page, 'Delete')
+    expect(button(page, 'Open docs/steps.md')).to_have_count(0)
+    action(page, 'Delete Skill')
+    expect(page.get_by_text(re.compile('Agents given this skill earlier keep their copy'))).to_be_visible()
+    submit(page, 'Cancel')
+    expect(skill(page, 'ops-reference')).to_be_visible()
+    action(page, 'Delete Skill')
+    submit(page, 'Delete')
+    expect(skill(page, 'ops-reference')).to_have_count(0)
+    assert len(api.skills) == 2
+
+
+def run(browser, public, artifacts):
+    cases = [
+        ('wide-light', dict(width=1032, height=1376), 'light', browse),
+        ('phone-light', dict(width=402, height=874), 'light', touch_reading),
+        ('tablet-dark', dict(width=820, height=1180), 'dark', tablet_library),
+        ('minimum-dark', dict(width=360, height=420), 'dark', touch_reading),
+        ('recovery', dict(width=1032, height=840), 'dark', recovery),
+        ('author', dict(width=1032, height=840), 'light', author),
+    ]
+    failures = []
+    for label, viewport, theme, check in cases:
+        context = browser.new_context(viewport=viewport, color_scheme=theme,
+                                      has_touch=check in (tablet_library, touch_reading))
+        context.set_default_timeout(4000)
+        page = context.new_page()
+        page.add_init_script("""Object.defineProperty(navigator.clipboard, 'writeText', {
+            value: async text => { window.copiedSkillText = text; }
+        });""")
+        errors = []
+        failed_assets = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.on('response', lambda response: failed_assets.append(response.url)
+                if response.status >= 400 and '/api/' not in response.url else None)
+        api = Skills()
+        try:
+            with serve(public, api) as url:
+                if check == touch_reading:
+                    check(page, url + '/', artifacts, label)
+                elif check in (browse, tablet_library):
+                    check(page, url)
+                else:
+                    check(page, url + '/', api)
+            assert not (api.unexpected or errors or failed_assets), (api.unexpected, errors, failed_assets)
+            print(f'PASS {label}')
+        except Exception as failure:
+            if artifacts:
+                page.screenshot(path=artifacts / f'{label}-failed.png', timeout=4000)
+            failures.append(f'{label}: {failure}\nAsset failures: {failed_assets}\nScript errors: {errors}')
+        finally:
+            context.close()
+    if failures:
+        raise AssertionError('\n\n'.join(failures))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--browser', choices=('chromium', 'webkit'), required=True)
+    parser.add_argument('--public-dir', type=Path, required=True)
+    parser.add_argument('--artifacts', type=Path)
+    parser.add_argument('--executable', type=Path, help='Optional local browser binary')
+    options = parser.parse_args()
+    if options.artifacts:
+        options.artifacts.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, options.browser).launch(executable_path=options.executable)
+        try:
+            run(browser, options.public_dir, options.artifacts)
+        finally:
+            browser.close()
+
+
+if __name__ == '__main__':
+    main()
