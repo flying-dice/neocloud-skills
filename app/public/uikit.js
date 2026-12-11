@@ -22806,9 +22806,20 @@ function Di(e) {
 	}
 }
 function Oi(e) {
+	let t = new DOMParser(), n = Object.entries(e).map(([e, n]) => {
+		let r = e.slice(e.lastIndexOf("/") + 1).replace(/\.svg$/, ""), i = t.parseFromString(n, "image/svg+xml").documentElement, a = i.getAttribute("viewBox");
+		if (i.localName !== "svg" || i.namespaceURI !== "http://www.w3.org/2000/svg" || !a) throw TypeError(`Bundled SVG symbol ${r} requires an SVG root with a viewBox`);
+		return [r, {
+			viewBox: a,
+			svg: `<g fill="currentColor">${i.innerHTML}</g>`
+		}];
+	});
+	Di(Object.fromEntries(n));
+}
+function ki(e) {
 	Ei.unshift(e);
 }
-var ki = {
+var Ai = {
 	Ultralight: "ultraLight",
 	Thin: "thin",
 	Light: "light",
@@ -22818,12 +22829,12 @@ var ki = {
 	Bold: "bold",
 	Heavy: "heavy",
 	Black: "black"
-}, Ai = {
+}, ji = {
 	S: "small",
 	M: "medium",
 	L: "large"
 };
-function ji(e, t) {
+function Mi(e, t) {
 	let n = new DOMParser().parseFromString(t, "image/svg+xml"), r = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 	r.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden"), document.body.append(r);
 	let i = {};
@@ -22836,7 +22847,7 @@ function ji(e, t) {
 			let s = a.getBBox();
 			a.remove();
 			let c = (e) => n.getElementById(e), l = Number(c(`left-margin-${e.id}`)?.getAttribute("x1") ?? s.x), u = Number(c(`right-margin-${e.id}`)?.getAttribute("x1") ?? s.x + s.width), d = Math.min(l, s.x), f = Math.max(u, s.x + s.width) - d;
-			o.setAttribute("fill", "currentColor"), i[`${ki[t[1]]}-${Ai[t[2]]}`] = {
+			o.setAttribute("fill", "currentColor"), i[`${Ai[t[1]]}-${ji[t[2]]}`] = {
 				svg: o.outerHTML,
 				viewBox: `${d} ${s.y} ${f} ${s.height}`,
 				aspect: f / s.height
@@ -22855,13 +22866,13 @@ function ji(e, t) {
 		variants: i
 	});
 }
-function Mi(e) {
+function Ni(e) {
 	return Ti.get(e) ?? Ei.map((t) => t(e)).find(Boolean);
 }
-function Ni(e) {
-	return li(e) || !!Mi(e);
+function Pi(e) {
+	return li(e) || !!Ni(e);
 }
-function Pi(e, t) {
+function Fi(e, t) {
 	if (e.source !== "open" || !t) return Ci(e);
 	let n = ii.symbols[ci(t)]?.g, r = n ? ii.glyphs[n]?.f : void 0, i = e.layers[0];
 	if (!r || !i) return Ci(e);
@@ -22910,7 +22921,7 @@ var Y = class e {
 			scale: n
 		};
 	}
-}, Fi = class e {
+}, Ii = class e {
 	constructor(e, t, n, r = "automatic", i = null) {
 		this.systemName = e, this.src = t, this.symbolConfiguration = n, this.renderingMode = r, this.naturalSize = i, this.tintColor = null, this.imageAsset = null;
 	}
@@ -22962,13 +22973,16 @@ var Y = class e {
 		this.registerSymbols = Di;
 	}
 	static {
-		this.registerSymbolProvider = Oi;
+		this.registerBundledSvgSymbols = Oi;
 	}
 	static {
-		this.registerSymbolTemplate = ji;
+		this.registerSymbolProvider = ki;
 	}
 	static {
-		this.hasSymbol = Ni;
+		this.registerSymbolTemplate = Mi;
+	}
+	static {
+		this.hasSymbol = Pi;
 	}
 	static {
 		this.hasSystemSymbol = li;
@@ -22978,30 +22992,30 @@ var Y = class e {
 		if (s) {
 			let { width: t, height: n } = s;
 			return {
-				svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${n}" width="${t}" height="${n}" overflow="visible" aria-hidden="true">${Pi(s, e)}</svg>`,
+				svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${n}" width="${t}" height="${n}" overflow="visible" aria-hidden="true">${Fi(s, e)}</svg>`,
 				width: t,
 				height: n,
 				baseline: s.baseline,
 				alignment: s.alignment
 			};
 		}
-		let c = Mi(e);
-		if (!c) return Li(e), null;
-		let l = c.variants?.[`${a}-${o}`] ?? c.variants?.[`${a}-medium`] ?? c.variants?.[`regular-${o}`], u = i / 17 * wi[o], d = Ri(c.height * u), f = Ri(l ? d * l.aspect : c.width * u);
+		let c = Ni(e);
+		if (!c) return Ri(e), null;
+		let l = c.variants?.[`${a}-${o}`] ?? c.variants?.[`${a}-medium`] ?? c.variants?.[`regular-${o}`], u = i / 17 * wi[o], d = zi(c.height * u), f = zi(l ? d * l.aspect : c.width * u);
 		return {
 			svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${l?.viewBox ?? c.viewBox}" width="${f}" height="${d}" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true">${l?.svg ?? c.svg}</svg>`,
 			width: f,
 			height: d,
-			baseline: Ri((c.baseline ?? 0) * u)
+			baseline: zi((c.baseline ?? 0) * u)
 		};
 	}
-}, Ii = /* @__PURE__ */ new Set();
-function Li(e) {
-	Ii.has(e) || (Ii.add(e), console.warn(`[uikit-lit] No symbol "${e}": not one of the bundled SF Symbols or a registered custom symbol. To bundle another SF Symbol, add it to scripts/sf-symbols/names.txt and run \`npm run symbols:extract\`.`));
+}, Li = /* @__PURE__ */ new Set();
+function Ri(e) {
+	Li.has(e) || (Li.add(e), console.warn(`[uikit-lit] No symbol "${e}": not one of the bundled SF Symbols or a registered custom symbol. To bundle another SF Symbol, add it to scripts/sf-symbols/names.txt and run \`npm run symbols:extract\`.`));
 }
-var Ri = (e) => Math.round(e * 100) / 100;
-function zi(e) {
-	return e ? e instanceof Fi ? e : /^(https?:|data:|blob:|\/|\.\/|\.\.\/)/.test(e) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(e) ? Fi.named(e) : Fi.systemImage(e.replace(/^sf:/, "")) : null;
+var zi = (e) => Math.round(e * 100) / 100;
+function Bi(e) {
+	return e ? e instanceof Ii ? e : /^(https?:|data:|blob:|\/|\.\/|\.\.\/)/.test(e) || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(e) ? Ii.named(e) : Ii.systemImage(e.replace(/^sf:/, "")) : null;
 }
 W("ui-image-view", class extends U {
 	static {
@@ -23037,20 +23051,20 @@ W("ui-image-view", class extends U {
 	}
 	get symbolConfiguration() {
 		let e = new Y(this.pointSize, this.symbolWeight, this.symbolScale, this.textStyle);
-		return (zi(this.image)?.symbolConfiguration ?? null ?? new Y()).applying(e).applying(this.preferredSymbolConfiguration);
+		return (Bi(this.image)?.symbolConfiguration ?? null ?? new Y()).applying(e).applying(this.preferredSymbolConfiguration);
 	}
 	traitCollectionDidChange(e) {
-		super.traitCollectionDidChange(e), (zi(this.image)?.imageAsset || zi(this.highlightedImage)?.imageAsset) && this.requestUpdate();
+		super.traitCollectionDidChange(e), (Bi(this.image)?.imageAsset || Bi(this.highlightedImage)?.imageAsset) && this.requestUpdate();
 	}
 	get alignmentRectInsets() {
-		let e = zi(this.image)?.resolved(this.traitCollection) ?? null, t = {
+		let e = Bi(this.image)?.resolved(this.traitCollection) ?? null, t = {
 			top: 0,
 			leading: 0,
 			bottom: 0,
 			trailing: 0
 		};
 		if (!e?.systemName) return t;
-		let n = this.traitCollection, r = Fi.renderSymbol(e.systemName, this.symbolConfiguration, n.displayScale, n.isRTL), i = r?.alignment;
+		let n = this.traitCollection, r = Ii.renderSymbol(e.systemName, this.symbolConfiguration, n.displayScale, n.isRTL), i = r?.alignment;
 		return !r || !i ? t : {
 			top: i.y,
 			leading: i.x,
@@ -23059,17 +23073,17 @@ W("ui-image-view", class extends U {
 		};
 	}
 	render() {
-		let e = zi(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
+		let e = Bi(this.isHighlighted && this.highlightedImage ? this.highlightedImage : this.image)?.resolved(this.traitCollection) ?? null;
 		if (!e) return S`<slot></slot>`;
 		if (e.systemName) {
-			let t = this.traitCollection, n = Fi.renderSymbol(e.systemName, this.symbolConfiguration, t.displayScale, t.isRTL);
+			let t = this.traitCollection, n = Ii.renderSymbol(e.systemName, this.symbolConfiguration, t.displayScale, t.isRTL);
 			return n ? S`<span part="symbol" style="color:${e.tintColor ? A(e.tintColor) : this.renderingMode === "alwaysOriginal" ? "currentColor" : this.tintColor ? A(this.tintColor) : "var(--ui-tint)"};width:${n.width}px;height:${n.height}px;display:block">${ri(n.svg)}</span>` : C;
 		}
 		return S`<img part="image" src=${e.src ?? ""} alt="" style="object-fit:${Wr(this.contentMode)}" />`;
 	}
 });
 // node_modules/uikit-lit/dist/components/atoms/text-field.js
-var Bi = {
+var Vi = {
 	default: "text",
 	asciiCapable: "text",
 	numbersAndPunctuation: "text",
@@ -23082,7 +23096,7 @@ var Bi = {
 	twitter: "text",
 	webSearch: "search",
 	asciiCapableNumberPad: "numeric"
-}, Vi = {
+}, Hi = {
 	go: "go",
 	google: "search",
 	yahoo: "search",
@@ -23093,12 +23107,12 @@ var Bi = {
 	join: "go",
 	route: "go",
 	continue: "next"
-}, Hi = class extends G {
+}, Ui = class extends G {
 	constructor() {
 		super(...arguments), this.text = "", this.placeholder = null, this.maxLength = null, this.font = "body", this.textColor = null, this.textAlignment = "natural", this.borderStyle = "none", this.clearButtonMode = "never", this.leftViewMode = "never", this.rightViewMode = "never", this.isSecureTextEntry = !1, this.keyboardType = "default", this.returnKeyType = "default", this.autocapitalizationType = "sentences", this.autocorrectionType = "default", this.spellCheckingType = "default", this.clearsOnBeginEditing = !1, this.delegate = null, this.isEditing = !1, this.onBeforeInput = (e) => {
 			let t = this.delegate?.shouldChangeCharactersIn;
 			if (!t) return;
-			let n = Wi(e.target, e);
+			let n = Gi(e.target, e);
 			n && t.call(this.delegate, this, n.range, n.string) === !1 && e.preventDefault();
 		}, this.placeCaret = () => {
 			let e = this.inputElement, t = this.renderRoot.querySelector(".caret"), n = this.renderRoot.querySelector(".mirror");
@@ -23245,7 +23259,7 @@ var Bi = {
 		return S`${this.renderBorder()}${this.renderLeading()}
       <input part="input" .value=${this.text} placeholder=${this.placeholder ?? ""} type=${this.isSecureTextEntry ? "password" : "text"}
         role=${this.inputRole ?? C} maxlength=${this.maxLength ?? C}
-        inputmode=${Bi[this.keyboardType]} enterkeyhint=${Vi[this.returnKeyType] ?? "enter"} autocapitalize=${e}
+        inputmode=${Vi[this.keyboardType]} enterkeyhint=${Hi[this.returnKeyType] ?? "enter"} autocapitalize=${e}
         autocorrect=${this.autocorrectionType === "no" ? "off" : "on"} ?disabled=${!this.effectivelyEnabled} style=${this.inputStyle()}
         @beforeinput=${this.onBeforeInput}
         @input=${this.onInput}
@@ -23254,7 +23268,7 @@ var Bi = {
 			this.#e = !this.isEditing;
 		}}
         @click=${(e) => {
-			this.#e && Ui(e.currentTarget), this.#e = !1, this.placeCaret();
+			this.#e && Wi(e.currentTarget), this.#e = !1, this.placeCaret();
 		}}
         spellcheck=${this.spellCheckingType === "no" ? "false" : "true"} aria-label=${this.accessibilityLabel ?? C}
         @focus=${() => {
@@ -23271,7 +23285,7 @@ var Bi = {
       ${this.visible(this.rightViewMode) ? S`<span class="side"><slot name="right-view"></slot></span>` : C}`;
 	}
 };
-function Ui(e) {
+function Wi(e) {
 	let t = e.selectionStart, n = e.selectionEnd;
 	if (t === null || t !== n) return;
 	let r = e.value, i = t, a = t;
@@ -23281,7 +23295,7 @@ function Ui(e) {
 	let o = t - i <= a - t ? i : a;
 	e.setSelectionRange(o, o);
 }
-function Wi(e, t) {
+function Gi(e, t) {
 	let n = e.selectionStart ?? e.value.length, r = e.selectionEnd ?? n, i = n === r;
 	switch (t.inputType) {
 		case "deleteContentBackward": return {
@@ -23330,10 +23344,10 @@ function Wi(e, t) {
 		}
 	}
 }
-W("ui-text-field", Hi), W("ui-search-text-field", class extends Hi {
+W("ui-text-field", Ui), W("ui-search-text-field", class extends Ui {
 	static {
 		this.properties = {
-			...Hi.properties,
+			...Ui.properties,
 			appearance: { reflect: !0 }
 		};
 	}
@@ -23341,7 +23355,7 @@ W("ui-text-field", Hi), W("ui-search-text-field", class extends Hi {
 		super(), this.appearance = "bordered", this.placeholder = "Search", this.clearButtonMode = "whileEditing", this.returnKeyType = "search", this.keyboardType = "webSearch";
 	}
 	static {
-		this.styles = [Hi.styles, b`
+		this.styles = [Ui.styles, b`
     :host { height: var(--ui-m-search-field-height); padding-inline: var(--ui-m-search-field-icon-leading) 8px; }
     :host(:is([appearance=grouped], [appearance=capsule])) input { font-family: inherit !important; font-size: 17px !important; }
     :host(:is([appearance=grouped], [appearance=capsule])) .clear {
@@ -23363,7 +23377,7 @@ W("ui-text-field", Hi), W("ui-search-text-field", class extends Hi {
 	}
 });
 // node_modules/uikit-lit/dist/foundation/undo-manager.js
-var Gi = class extends EventTarget {
+var Ki = class extends EventTarget {
 	constructor() {
 		super(...arguments), this.levelsOfUndo = 0, this.groupsByEvent = !0, this.#e = [], this.#t = [], this.#n = null, this.#r = 0, this.#i = !1, this.#a = !1;
 	}
@@ -23486,7 +23500,7 @@ var Gi = class extends EventTarget {
 	static Name(e) {
 		return e;
 	}
-}, Ki = class e {
+}, qi = class e {
 	static {
 		this.default = new e();
 	}
@@ -23522,7 +23536,7 @@ var Gi = class extends EventTarget {
 		for (let e of [...this.#e]) e.name !== null && e.name !== t.name || e.object !== null && e.object !== t.object || e.deliver(t) || (n = !0);
 		n && (this.#e = this.#e.filter((e) => !e.observer || e.observer.deref()));
 	}
-}, qi = {
+}, Ji = {
 	keyboardWillShowNotification: X.Name("UIKeyboardWillShowNotification"),
 	keyboardDidShowNotification: X.Name("UIKeyboardDidShowNotification"),
 	keyboardWillHideNotification: X.Name("UIKeyboardWillHideNotification"),
@@ -23548,14 +23562,14 @@ var Gi = class extends EventTarget {
 		return typeof document < "u" && document.visibilityState === "hidden" ? "background" : "active";
 	}
 	sendAction(e, t = {}) {
-		let n = t.to ?? Ji?.(e) ?? null, r = n ? n[e] : void 0;
+		let n = t.to ?? Yi?.(e) ?? null, r = n ? n[e] : void 0;
 		return typeof r == "function" && (r.call(n, t.from ?? null), !0);
 	}
-}, Ji = null;
-function Yi(e) {
-	Ji = e;
+}, Yi = null;
+function Xi(e) {
+	Yi = e;
 }
-var Xi = class {
+var Zi = class {
 	static {
 		this.didEnterBackgroundNotification = X.Name("UISceneDidEnterBackgroundNotification");
 	}
@@ -23569,31 +23583,31 @@ var Xi = class {
 		this.willDeactivateNotification = X.Name("UISceneWillDeactivateNotification");
 	}
 };
-function Zi(e, t = null) {
-	let n = Ki.default;
+function Qi(e, t = null) {
+	let n = qi.default;
 	e === "background" ? (n.post({
-		name: Xi.willDeactivateNotification,
+		name: Zi.willDeactivateNotification,
 		object: t
 	}), n.post({
-		name: Xi.didEnterBackgroundNotification,
+		name: Zi.didEnterBackgroundNotification,
 		object: t
 	})) : (n.post({
-		name: Xi.willEnterForegroundNotification,
+		name: Zi.willEnterForegroundNotification,
 		object: t
 	}), n.post({
-		name: Xi.didActivateNotification,
+		name: Zi.didActivateNotification,
 		object: t
 	}));
 }
-var Qi = !1;
-function $i() {
-	if (Qi || typeof document > "u" || typeof window > "u" || typeof document.addEventListener != "function") return;
-	Qi = !0;
-	let e = Ki.default, t = document.visibilityState === "hidden", n = () => {
+var $i = !1;
+function ea() {
+	if ($i || typeof document > "u" || typeof window > "u" || typeof document.addEventListener != "function") return;
+	$i = !0;
+	let e = qi.default, t = document.visibilityState === "hidden", n = () => {
 		t || (t = !0, e.post({
 			name: Z.willResignActiveNotification,
 			object: Z.shared
-		}), Zi("background"), e.post({
+		}), Qi("background"), e.post({
 			name: Z.didEnterBackgroundNotification,
 			object: Z.shared
 		}));
@@ -23601,16 +23615,16 @@ function $i() {
 		t && (t = !1, e.post({
 			name: Z.willEnterForegroundNotification,
 			object: Z.shared
-		}), Zi("foreground"), e.post({
+		}), Qi("foreground"), e.post({
 			name: Z.didBecomeActiveNotification,
 			object: Z.shared
 		}));
 	};
 	document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" ? n() : r()), window.addEventListener("pagehide", n);
 }
-$i();
+ea();
 // node_modules/uikit-lit/dist/tokens/generated/materials.js
-var ea = {
+var ta = {
 	dark: {
 		light: {
 			blurRadius: 20,
@@ -24871,7 +24885,7 @@ var ea = {
 		blendMode: t
 	})),
 	source: "EST"
-}), ta = {
+}), na = {
 	ultraThin: {
 		light: Q(20, 1.8, ["rgba(255,255,255,0.3)"]),
 		dark: Q(20, 1.8, ["rgba(28,28,30,0.35)"])
@@ -24892,12 +24906,12 @@ var ea = {
 		light: Q(20, 1.8, ["rgba(249,249,249,0.94)"]),
 		dark: Q(20, 1.8, ["rgba(29,29,29,0.94)"])
 	}
-}, na = (e) => e.includes("UltraThin") ? ta.ultraThin : e.includes("Thin") ? ta.thin : e.includes("Thick") ? ta.thick : e.includes("Chrome") ? ta.chrome : e.startsWith("systemMaterial") || e === "regular" ? ta.regular : e === "prominent" || e === "extraLight" ? ta.thick : ta.regular, ra = ea;
-function ia(e, t) {
-	let n = ra[e], r = (e.endsWith("Light") || e === "light" || e === "extraLight" ? "light" : e.endsWith("Dark") || e === "dark" || e === "extraDark" ? "dark" : null) ?? (t ? "dark" : "light");
-	return n?.[r] ?? na(e)[r];
+}, ra = (e) => e.includes("UltraThin") ? na.ultraThin : e.includes("Thin") ? na.thin : e.includes("Thick") ? na.thick : e.includes("Chrome") ? na.chrome : e.startsWith("systemMaterial") || e === "regular" ? na.regular : e === "prominent" || e === "extraLight" ? na.thick : na.regular, ia = ta;
+function aa(e, t) {
+	let n = ia[e], r = (e.endsWith("Light") || e === "light" || e === "extraLight" ? "light" : e.endsWith("Dark") || e === "dark" || e === "extraDark" ? "dark" : null) ?? (t ? "dark" : "light");
+	return n?.[r] ?? ra(e)[r];
 }
-function aa(e, t, n = 0, r = .5, i = .3) {
+function oa(e, t, n = 0, r = .5, i = .3) {
 	if (e.length < 2) return {
 		a: 1,
 		b: n
@@ -24919,10 +24933,10 @@ function aa(e, t, n = 0, r = .5, i = .3) {
 		b: (l - f * c) / s
 	};
 }
-function oa(e, t) {
-	let n = ia(e, t), r = [`blur(${Math.round(n.blurRadius * 10) / 10}px)`];
+function sa(e, t) {
+	let n = aa(e, t), r = [`blur(${Math.round(n.blurRadius * 10) / 10}px)`];
 	if (n.luminanceCurve && n.luminanceCurve.length >= 2) {
-		let { a: e, b: i } = aa(n.luminanceCurve, n.luminanceAmount ?? 1, n.brightness ?? 0, +!t), a = Math.max(.01, 2 * i + e), o = Math.max(.01, e / a), s = Math.min(12, n.saturation / (o * a)), c = (e) => Math.round(e * 1e3) / 1e3;
+		let { a: e, b: i } = oa(n.luminanceCurve, n.luminanceAmount ?? 1, n.brightness ?? 0, +!t), a = Math.max(.01, 2 * i + e), o = Math.max(.01, e / a), s = Math.min(12, n.saturation / (o * a)), c = (e) => Math.round(e * 1e3) / 1e3;
 		r.push(`contrast(${c(o)})`, `brightness(${c(a)})`, `saturate(${c(s)})`);
 	} else r.push(`saturate(${n.saturation})`), n.brightness && r.push(`brightness(${1 + n.brightness})`);
 	let i = n.overlays.filter((e) => e.blendMode === "normal").map((e) => e.color), a = i.length ? i.reverse().map((e) => `linear-gradient(${e}, ${e})`).join(", ") : "transparent";
@@ -24932,7 +24946,7 @@ function oa(e, t) {
 	};
 }
 // node_modules/uikit-lit/dist/components/templates/window.js
-function sa(e) {
+function ca(e) {
 	let t = e.modifierFlags.filter((e) => e !== "command"), n = e.input.toLowerCase();
 	return t.length === 0 ? [
 		"z",
@@ -24942,14 +24956,14 @@ function sa(e) {
 		"a"
 	].includes(n) : n === "z" && t.length === 1 && t[0] === "shift";
 }
-var ca = {
+var la = {
 	phone: 336,
 	pad: 405.5
 };
-function la(e, t, n) {
-	return !e || t !== "portrait" ? 0 : n === "phone" ? ca.phone : n === "pad" ? ca.pad : 0;
+function ua(e, t, n) {
+	return !e || t !== "portrait" ? 0 : n === "phone" ? la.phone : n === "pad" ? la.pad : 0;
 }
-function ua(e, t) {
+function da(e, t) {
 	return {
 		x: 0,
 		y: e.height - t,
@@ -25030,7 +25044,7 @@ var $ = class e extends U {
 		super(), this.device = null, this.orientation = "portrait", this.userInterfaceIdiom = "pad", this.userInterfaceStyle = "unspecified", this.layoutDirection = "leftToRight", this.showsStatusBar = !0, this.showsHomeIndicator = !0, this.bezel = !1, this.statusBarStyle = "default", this.drawsSystemChrome = !0, this.recededByPresentation = !1, this.measured = {
 			width: 0,
 			height: 0
-		}, this.windowUndoManager = new Gi(), this.hudCommands = null, this.hudTimer = 0, this.makeKey = () => {
+		}, this.windowUndoManager = new Ki(), this.hudCommands = null, this.hudTimer = 0, this.makeKey = () => {
 			e.keyWindow = this;
 		}, this.onKeyDown = (t) => {
 			if (e.keyWindow !== this || t.defaultPrevented) return;
@@ -25043,7 +25057,7 @@ var $ = class e extends U {
 			}
 			clearTimeout(this.hudTimer), this.hudCommands = null;
 			let n = this.focusedElement(), r = !!n && (n.tagName === "INPUT" || n.tagName === "TEXTAREA" || n.isContentEditable);
-			for (let e of this.responderChainCommands()) if (e.matches(t) && (!r || e.wantsPriorityOverSystemBehavior || e.modifierFlags.includes("command") && !sa(e))) {
+			for (let e of this.responderChainCommands()) if (e.matches(t) && (!r || e.wantsPriorityOverSystemBehavior || e.modifierFlags.includes("command") && !ca(e))) {
 				t.preventDefault(), e.action(e);
 				return;
 			}
@@ -25073,11 +25087,11 @@ var $ = class e extends U {
 				"submit"
 			].includes(e.type));
 			if (!r && t && this.keyboardHeight && e instanceof HTMLElement && e.tagName !== "BODY" && !(e instanceof HTMLTextAreaElement || e instanceof HTMLInputElement)) return;
-			let i = this.isScreenWindow ? 0 : la(r, this.orientation, this.idiom);
+			let i = this.isScreenWindow ? 0 : ua(r, this.orientation, this.idiom);
 			if (i === this.keyboardHeight) return;
 			let a = this.keyboardHeight;
 			this.keyboardHeight = i, this.style.setProperty("--ui-keyboard-height", `${i}px`), pr();
-			let o = ua(this.screenSize, i || a), s = { [qi.keyboardFrameEndUserInfoKey]: o }, c = Ki.default, [l, u] = i ? [qi.keyboardWillShowNotification, qi.keyboardDidShowNotification] : [qi.keyboardWillHideNotification, qi.keyboardDidHideNotification];
+			let o = da(this.screenSize, i || a), s = { [Ji.keyboardFrameEndUserInfoKey]: o }, c = qi.default, [l, u] = i ? [Ji.keyboardWillShowNotification, Ji.keyboardDidShowNotification] : [Ji.keyboardWillHideNotification, Ji.keyboardDidHideNotification];
 			c.post({
 				name: l,
 				object: null,
@@ -25224,32 +25238,32 @@ var $ = class e extends U {
 		]) this.style.setProperty(`--ui-safe-area-${e}`, r ? `env(safe-area-inset-${e}, 0px)` : `${n[e]}px`);
 		this.setAttribute("idiom", this.idiom);
 		let i = this.traitCollection.isDark, a = this.statusBarStyle === "lightContent" || this.recededByPresentation ? "#fff" : this.statusBarStyle === "darkContent" ? "#000" : i ? "#fff" : "#000", o = this.idiom === "phone", s = o && this.device && k[this.device].safeTop >= 59 && this.orientation === "portrait", c = this.device ? k[this.device].statusBar : n.top, l = this.drawsSystemChrome && this.showsStatusBar && n.top > 0 ? S`<div class="status" part="status-bar" style="height:${c}px;color:${a};--_sb-pad:${o ? "51px" : "20px"};--_sb-pad-r:${o ? "33px" : "20px"}">
-        <span>${o ? da(/* @__PURE__ */ new Date()) : S`${da(/* @__PURE__ */ new Date())}&nbsp;&nbsp;${fa(/* @__PURE__ */ new Date())}`}</span>
+        <span>${o ? fa(/* @__PURE__ */ new Date()) : S`${fa(/* @__PURE__ */ new Date())}&nbsp;&nbsp;${pa(/* @__PURE__ */ new Date())}`}</span>
         ${s ? S`<span class="island"></span>` : C}
         <span class="right">${o ? S`<ui-image-view image="cellularbars" point-size="14.7" tint-color=${a}></ui-image-view>` : C}
           <ui-image-view image="wifi" point-size="15" tint-color=${a}></ui-image-view>
           ${o ? C : S`<span>100%</span>`}
-          <ui-image-view image="battery.100" point-size="${o ? 19 : 17}" tint-color=${a}></ui-image-view></span></div>` : C, u = this.drawsSystemChrome && this.showsHomeIndicator && n.bottom > 0 ? S`<div class="home" part="home-indicator" style="-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);background:${i ? "linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.10))" : "linear-gradient(rgba(0,0,0,.69),rgba(0,0,0,.52))"}"></div>` : C, d = oa("systemThickMaterial", i);
+          <ui-image-view image="battery.100" point-size="${o ? 19 : 17}" tint-color=${a}></ui-image-view></span></div>` : C, u = this.drawsSystemChrome && this.showsHomeIndicator && n.bottom > 0 ? S`<div class="home" part="home-indicator" style="-webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.4) 100%);background:${i ? "linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.10))" : "linear-gradient(rgba(0,0,0,.69),rgba(0,0,0,.52))"}"></div>` : C, d = sa("systemThickMaterial", i);
 		return S`<div class="content" part="content"><slot></slot></div>${l}${u}${this.hudCommands ? S`<div class="hud" part="shortcuts-hud" role="dialog" aria-label="Keyboard Shortcuts"
         style="background:${d.background};-webkit-backdrop-filter:${d.backdrop};backdrop-filter:${d.backdrop}">
         ${this.hudCommands.map((e) => S`<div class="hud-row"><span>${e.discoverabilityTitle}</span><span class="hud-key">${e.shortcutDisplay}</span></div>`)}</div>` : C}`;
 	}
 };
-function da(e, t) {
+function fa(e, t) {
 	let n = new Intl.DateTimeFormat(t, { hour: "numeric" }).resolvedOptions().hourCycle, r = n === "h23" || n === "h24";
 	return new Intl.DateTimeFormat(t, {
 		hour: r ? "2-digit" : "numeric",
 		minute: "2-digit"
 	}).formatToParts(e).filter((e) => e.type !== "dayPeriod").map((e) => e.value).join("").trim();
 }
-function fa(e, t) {
+function pa(e, t) {
 	return new Intl.DateTimeFormat(t, {
 		weekday: "short",
 		day: "numeric",
 		month: "short"
 	}).format(e).replace(/,/g, "");
 }
-W("ui-window", $), Yi((e) => ($.keyWindow?.isConnected ? $.keyWindow : typeof document < "u" ? document.querySelector("ui-window") : null)?.responderFor(e) ?? null), class e {
+W("ui-window", $), Xi((e) => ($.keyWindow?.isConnected ? $.keyWindow : typeof document < "u" ? document.querySelector("ui-window") : null)?.responderFor(e) ?? null), class e {
 	constructor() {
 		this.systemName = "iOS", this.systemVersion = "18.6";
 	}
@@ -25344,7 +25358,7 @@ W("ui-window", $), Yi((e) => ($.keyWindow?.isConnected ? $.keyWindow : typeof do
 	}
 });
 // node_modules/uikit-lit/dist/components/atoms/button.js
-var pa = class e {
+var ma = class e {
 	constructor(e) {
 		this.style = e, this.title = null, this.subtitle = null, this.image = null, this.imagePlacement = "leading", this.imagePadding = null, this.titlePadding = null, this.titleAlignment = "automatic", this.titleLineBreakMode = "byTruncatingTail", this.buttonSize = "medium", this.cornerStyle = "dynamic", this.baseForegroundColor = null, this.baseBackgroundColor = null, this.contentInsets = null, this.showsActivityIndicator = !1, this.indicator = "automatic", this.preferredSymbolConfigurationForImage = null, this.background = {}, this.automaticallyUpdateForSelection = !0;
 	}
@@ -25375,12 +25389,12 @@ var pa = class e {
 };
 W("ui-button", class extends G {
 	static {
-		this.Configuration = pa;
+		this.Configuration = ma;
 	}
 	static {
 		this.properties = {
 			...G.properties,
-			configuration: { converter: { fromAttribute: (e) => e ? new pa(e) : null } },
+			configuration: { converter: { fromAttribute: (e) => e ? new ma(e) : null } },
 			buttonType: { attribute: "button-type" },
 			buttonRole: { attribute: "button-role" },
 			title: {},
@@ -25448,7 +25462,7 @@ W("ui-button", class extends G {
 	get effectiveConfiguration() {
 		let e = this.configuration;
 		if (!e) return null;
-		let t = Object.assign(new pa(e.style), e);
+		let t = Object.assign(new ma(e.style), e);
 		return this.title && (t.title = this.title), this.subtitle != null && (t.subtitle = this.subtitle), this.image != null && (t.image = this.image), this.imagePlacement && (t.imagePlacement = this.imagePlacement), this.imagePadding != null && (t.imagePadding = this.imagePadding), this.titlePadding != null && (t.titlePadding = this.titlePadding), this.titleAlignment && (t.titleAlignment = this.titleAlignment), this.buttonSize && (t.buttonSize = this.buttonSize), this.cornerStyle && (t.cornerStyle = this.cornerStyle), this.baseForegroundColor && (t.baseForegroundColor = this.baseForegroundColor), this.baseBackgroundColor && (t.baseBackgroundColor = this.baseBackgroundColor), this.contentInsets && (t.contentInsets = this.contentInsets), this.showsActivityIndicator && (t.showsActivityIndicator = !0), this.indicator && (t.indicator = this.indicator), (this.symbolPointSize || this.symbolWeight || this.symbolScale) && (t.preferredSymbolConfigurationForImage = new Y(this.symbolPointSize, this.symbolWeight ?? "unspecified", this.symbolScale ?? "unspecified").applying(e.preferredSymbolConfigurationForImage)), t;
 	}
 	updated(e) {
@@ -25560,7 +25574,7 @@ W("ui-button", class extends G {
 	}
 });
 // node_modules/uikit-lit/dist/foundation/timing.js
-function ma(e, t = 0, n = 0) {
+function ha(e, t = 0, n = 0) {
 	return {
 		mass: 1,
 		stiffness: (2 * Math.PI / e) ** 2,
@@ -25568,7 +25582,7 @@ function ma(e, t = 0, n = 0) {
 		initialVelocity: n
 	};
 }
-function ha(e, t = .5, n = 0) {
+function ga(e, t = .5, n = 0) {
 	let r = (2 * Math.PI / t) ** 2;
 	return {
 		mass: 1,
@@ -25577,7 +25591,7 @@ function ha(e, t = .5, n = 0) {
 		initialVelocity: n
 	};
 }
-function ga(e, t) {
+function _a(e, t) {
 	let n = Math.sqrt(e.stiffness / e.mass), r = e.damping / (2 * Math.sqrt(e.stiffness * e.mass)), i = -e.initialVelocity, a;
 	if (r < 1) {
 		let e = n * Math.sqrt(1 - r * r);
@@ -25589,32 +25603,32 @@ function ga(e, t) {
 	}
 	return 1 - a;
 }
-function _a(e, t = .001) {
+function va(e, t = .001) {
 	let n = 0;
-	for (let r = 0; r < 10; r += 1 / 120) Math.abs(1 - ga(e, r)) > t && (n = r);
+	for (let r = 0; r < 10; r += 1 / 120) Math.abs(1 - _a(e, r)) > t && (n = r);
 	return Math.max(1 / 60, n + 1 / 120);
 }
-function va(e, t = 60) {
-	let n = _a(e), r = [];
+function ya(e, t = 60) {
+	let n = va(e), r = [];
 	for (let i = 0; i <= t; i++) {
 		let a = i / t * n;
-		r.push((Math.round(ga(e, a) * 1e4) / 1e4).toString());
+		r.push((Math.round(_a(e, a) * 1e4) / 1e4).toString());
 	}
 	return r[r.length - 1] = "1", {
 		easing: `linear(${r.join(", ")})`,
 		duration: Math.round(n * 1e3)
 	};
 }
-var ya = {
-	navigationPush: ha(1, .35),
-	sheet: ma(.5, 0),
-	alert: ma(.4, 0),
-	menu: ma(.42, .18),
-	switchToggle: ma(.35, .1),
-	segmentSelection: ma(.3, 0)
+var ba = {
+	navigationPush: ga(1, .35),
+	sheet: ha(.5, 0),
+	alert: ha(.4, 0),
+	menu: ha(.42, .18),
+	switchToggle: ha(.35, .1),
+	segmentSelection: ha(.3, 0)
 };
-function ba(e, t = "transform, opacity") {
-	let { easing: n, duration: r } = va(ya[e]);
+function xa(e, t = "transform, opacity") {
+	let { easing: n, duration: r } = ya(ba[e]);
 	return t.split(",").map((e) => `${e.trim()} ${r}ms ${n}`).join(", ");
 }
 W("ui-segmented-control", class extends G {
@@ -25793,7 +25807,7 @@ W("ui-segmented-control", class extends G {
 		this.toggleAttribute("in-bar", t);
 	}
 	render() {
-		let e = this.items.length, t = this.isMomentary ? -1 : this.selectedSegmentIndex, n = this.selectedSegmentTintColor ? A(this.selectedSegmentTintColor) : this.traitCollection.isDark ? "color-mix(in srgb, var(--ui-color-system-gray2) 90%, transparent)" : "#FFFFFF", r = ba("segmentSelection", "inset-inline-start, width, transform"), i = `((100% - ${Math.max(0, e - 1)}px) / ${e})`, a = t >= 0 && e > 0 && !this.apportionsSegmentWidthsByContent ? S`<div class="thumb ${this.pressedIndex === t ? "pressed" : ""} ${this.traitCollection.isDark ? "dark" : ""}" part="selection" style="width:var(--_tw, calc(${i} - 2 * var(--ui-m-segmented-control-inset)));inset-inline-start:var(--_tl, calc(${i} * ${t} + ${t}px + var(--ui-m-segmented-control-inset)));transition:${r}">
+		let e = this.items.length, t = this.isMomentary ? -1 : this.selectedSegmentIndex, n = this.selectedSegmentTintColor ? A(this.selectedSegmentTintColor) : this.traitCollection.isDark ? "color-mix(in srgb, var(--ui-color-system-gray2) 90%, transparent)" : "#FFFFFF", r = xa("segmentSelection", "inset-inline-start, width, transform"), i = `((100% - ${Math.max(0, e - 1)}px) / ${e})`, a = t >= 0 && e > 0 && !this.apportionsSegmentWidthsByContent ? S`<div class="thumb ${this.pressedIndex === t ? "pressed" : ""} ${this.traitCollection.isDark ? "dark" : ""}" part="selection" style="width:var(--_tw, calc(${i} - 2 * var(--ui-m-segmented-control-inset)));inset-inline-start:var(--_tl, calc(${i} * ${t} + ${t}px + var(--ui-m-segmented-control-inset)));transition:${r}">
           <ui-shape .radius=${this.cornerRadiusMetric - 2} fill=${n}></ui-shape></div>` : C;
 		return this.style.setProperty("--_r", `${this.cornerRadiusMetric}px`), S`<ui-shape part="background" .radius=${this.cornerRadiusMetric} fill="var(--ui-color-tertiary-system-fill)"></ui-shape>
       <div class="track">${a}${this.items.map((e, r) => {
@@ -25810,7 +25824,7 @@ W("ui-segmented-control", class extends G {
 	}
 });
 // scripts/uikit-entry.js
-var xa = Object.entries(/* @__PURE__ */ Object.assign({
+var Sa = /* #__PURE__ */ Object.assign({
 	"../node_modules/@phosphor-icons/core/assets/fill/squares-four-fill.svg": e,
 	"../node_modules/@phosphor-icons/core/assets/regular/archive.svg": t,
 	"../node_modules/@phosphor-icons/core/assets/regular/caret-left.svg": n,
@@ -25825,11 +25839,5 @@ var xa = Object.entries(/* @__PURE__ */ Object.assign({
 	"../node_modules/@phosphor-icons/core/assets/regular/sidebar.svg": d,
 	"../node_modules/@phosphor-icons/core/assets/regular/tag.svg": f,
 	"../node_modules/@phosphor-icons/core/assets/regular/x.svg": p
-})).map(([e, t]) => {
-	let n = e.split("/").at(-1).replace(".svg", ""), r = new DOMParser().parseFromString(t, "image/svg+xml").documentElement;
-	return [n, {
-		viewBox: r.getAttribute("viewBox"),
-		svg: "<g fill=\"currentColor\">" + r.innerHTML + "</g>"
-	}];
 });
-Fi.registerSymbols(Object.fromEntries(xa));
+Ii.registerBundledSvgSymbols(Sa);
