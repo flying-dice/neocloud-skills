@@ -117,6 +117,39 @@ def tablet_library(page, url):
     no_overflow(page)
 
 
+def library_tag_legibility(page, url, api):
+    short_tag = 'engineering'
+    long_tag = 'engineering-release-validation-notes-and-other-very-long-tags'
+
+    def tagged_metadata(skill):
+        metadata = Skills.metadata(skill)
+        if skill['id'] == 1:
+            metadata['tags'].extend((short_tag, long_tag))
+        return metadata
+
+    api.metadata = tagged_metadata
+    page.goto(url)
+    page.evaluate('document.fonts.ready')
+    short_row = page.get_by_test_id(f'skills-library-row-tag-{short_tag}')
+    short_label = page.get_by_test_id(f'skills-library-label-tag-{short_tag}')
+    long_label = page.get_by_test_id(f'skills-library-label-tag-{long_tag}')
+    all_skills = page.get_by_test_id('skills-library-row-all')
+    for width in (980, 900):
+        page.set_viewport_size(dict(width=width, height=640))
+        assert short_row.bounding_box()['height'] >= 44
+        assert short_label.evaluate('label => label.scrollWidth <= label.clientWidth')
+        short_row.click()
+        expect(short_row).to_have_attribute('aria-pressed', 'true')
+        assert short_label.evaluate('label => label.scrollWidth <= label.clientWidth')
+        assert long_label.evaluate("""label => {
+            const style = getComputedStyle(label);
+            return style.whiteSpace === 'nowrap' && style.textOverflow === 'ellipsis'
+                && label.scrollWidth > label.clientWidth;
+        }""")
+        no_overflow(page)
+        all_skills.click()
+
+
 def recovery(page, url, api):
     api.failures['GET', '/api/skills'] = (503, 'The skill library is offline.')
     page.goto(url)
@@ -259,6 +292,8 @@ def workspace_geometry(page, url, output, label):
 def run(browser, public, artifacts):
     cases = [
         ('desktop-geometry', dict(width=1000, height=660), 'light', workspace_geometry),
+        ('library-tag-legibility-light', dict(width=980, height=640), 'light', library_tag_legibility),
+        ('library-tag-legibility-dark', dict(width=980, height=640), 'dark', library_tag_legibility),
         ('tablet-wide-geometry', dict(width=1032, height=1376), 'light', workspace_geometry),
         ('tablet-overlay-geometry', dict(width=834, height=1194), 'dark', workspace_geometry),
         ('phone-geometry', dict(width=402, height=874), 'light', workspace_geometry),

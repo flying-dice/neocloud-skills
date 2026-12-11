@@ -126,8 +126,11 @@ async function openSkill(id, focus = false, file = null) {
 }
 
 function libraryRow(label, symbol, tag, total) {
-  return `<button type="button" class="library-row touch-row" data-action="tag" data-tag="${esc(tag)}" aria-pressed="${state.tag === tag}">
-    ${icon(symbol)}<span class="ellipsis">${esc(label)}</span><span class="secondary">${total}</span>${icon('caret-right', 13)}</button>`;
+  const identity = tag ? `tag-${esc(tag)}` : 'all';
+  return `<button type="button" class="library-row touch-row" data-action="tag" data-tag="${esc(tag)}"
+    data-testid="skills-library-row-${identity}" aria-pressed="${state.tag === tag}">
+    ${icon(symbol)}<span class="ellipsis" data-testid="skills-library-label-${identity}">${esc(label)}</span>
+    <span class="secondary">${total}</span>${icon('caret-right', 13)}</button>`;
 }
 
 function chip(text, action = false) {

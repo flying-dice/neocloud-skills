@@ -52,6 +52,14 @@ ui-button::part(content) { justify-content: center; min-height: inherit; }
 .library-row, .skill-row, .file-row { display: flex; text-align: start; width: 100%; min-height: 44px;
   border: 0; background: none; color: var(--ink); align-items: center; }
 .library-row { padding: 10px 12px; gap: 10px; border-radius: 11px; margin-bottom: 3px; }
+@media (900px <= width < 1032px) {
+  .library-row {
+    /* Give tags room in the narrower wide pane, with the full insets at the approved iPad width. */
+    --library-row-spacing-reduction: min(8px, calc((1032px - 100vw) / 12));
+    padding-inline: calc(12px - var(--library-row-spacing-reduction));
+    column-gap: max(4px, calc(10px - var(--library-row-spacing-reduction)));
+  }
+}
 .library-row [point-size="13"] { display: none; }
 .library-row ui-image-view, .file-row ui-image-view:first-child { color: var(--accent); }
 .library-row .ellipsis { flex: 1; }
