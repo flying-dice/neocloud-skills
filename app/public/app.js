@@ -1,4 +1,4 @@
-import './uikit.js';
+import { observeWorkspaceBreakpointFocus } from './uikit.js';
 
 const md = window.markdownit?.({ html: false, linkify: true, breaks: true });
 const $ = selector => document.querySelector(selector);
@@ -228,12 +228,15 @@ function fileRow(file) {
     ${icon('file-text')}<span class="file-path"><span class="ellipsis">${esc(file.path.slice(0, split))}</span><span>${esc(file.path.slice(split))}</span></span>${icon('caret-right', 14)}</button>`;
 }
 
+function updateReaderHeading(file) {
+  $('#detail-heading').textContent = !file || file.path === 'SKILL.md' ? (compact.matches ? 'Skills' : 'Skill') : file.path;
+}
+
 function renderDetail() {
   const skill = state.skill;
   const file = selected();
   const isRoot = file?.path === 'SKILL.md';
-  const heading = $('#detail-heading');
-  heading.textContent = !file || isRoot ? (compact.matches ? 'Skills' : 'Skill') : file.path;
+  updateReaderHeading(file);
   $('.detail-back').classList.toggle('file-back', Boolean(file && !isRoot));
   $('.detail-back').setAttribute('aria-label', file && !isRoot ? `Back to ${skill.name}` : 'Back');
   $('#detail-actions').innerHTML = file ? [
@@ -651,10 +654,24 @@ $('#search').addEventListener('editingChanged', event => { state.query = event.d
 function resetOverlay() {
   libraryOverlay = false;
   renderLayout();
-  renderDetail();
+  updateReaderHeading(selected());
 }
-compact.addEventListener('change', resetOverlay);
-wide.addEventListener('change', resetOverlay);
+observeWorkspaceBreakpointFocus(root, {
+  breakpoints: [wide, compact],
+  onChange: resetOverlay,
+  fallback(previousFocus) {
+    const toggle = $('.library-toggle');
+    const heading = $('.library h1');
+    if (compact.matches && state.page === 'library') return heading;
+    const compactDetail = compact.matches && state.page === 'detail';
+    if (previousFocus === toggle || $('.library').contains(previousFocus)) {
+      if (wide.matches) return heading;
+      if (!compactDetail) return toggle;
+    }
+    const expandedReader = !compact.matches && $('.skill-detail').contains(previousFocus);
+    return compactDetail || expandedReader ? $('#detail-heading') : $('#list-heading h1');
+  },
+});
 window.addEventListener('online', () => refresh());
 window.addEventListener('beforeunload', event => { if (fileEditor?.dirty()) event.preventDefault(); });
 setInterval(() => { if (!document.hidden) refresh({ quiet: true }); }, 5000);
