@@ -212,8 +212,57 @@ def author(page, url, api):
     assert len(api.skills) == 2
 
 
+def workspace_geometry(page, url, output, label):
+    page.goto(url)
+    library = page.get_by_test_id('skills-library')
+    skills = page.get_by_test_id('skills-list-pane')
+    reader = page.get_by_test_id('skills-reader')
+    width = page.viewport_size['width']
+    if width >= 900:
+        expect(library).to_be_visible()
+        expect(skill(page, 'launch-checks')).to_be_visible()
+        expected_library = min(230, max(165, width * .192))
+        expected_list = min(294, max(226, width * .252))
+        assert abs(skills.bounding_box()['x'] - expected_library) <= 1
+        assert abs(reader.bounding_box()['x'] - expected_library - expected_list) <= 1
+    elif width >= 700:
+        expect(library).to_be_hidden()
+        expect(skill(page, 'launch-checks')).to_be_visible()
+        assert abs(reader.bounding_box()['x'] - 260) <= 1
+        toggle = page.get_by_test_id('skills-library-toggle')
+        toggle.click()
+        expect(library).to_be_visible()
+        assert abs(library.bounding_box()['width'] - 238) <= 1
+        page.keyboard.press('Escape')
+        expect(toggle).to_be_focused()
+        skill(page, 'launch-checks').click()
+    else:
+        expect(library).to_be_visible()
+        expect(skills).to_be_hidden()
+        row(page, re.compile('^All Skills')).click()
+        expect(skills).to_be_visible()
+        expect(library).to_be_hidden()
+        skill(page, 'launch-checks').click()
+        expect(reader).to_be_visible()
+        expect(skills).to_be_hidden()
+        back = page.get_by_test_id('skills-reader-back')
+        toolbar = back.locator('..').bounding_box()
+        contents = back.locator('[part="content"]').bounding_box()
+        assert abs(contents['y'] + contents['height'] / 2 - toolbar['y'] - toolbar['height'] / 2) <= 1
+    expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
+    no_overflow(page)
+    if output:
+        page.evaluate('document.fonts.ready')
+        page.screenshot(path=output / f'{label}.png', animations='disabled', caret='hide')
+
+
 def run(browser, public, artifacts):
     cases = [
+        ('desktop-geometry', dict(width=1000, height=660), 'light', workspace_geometry),
+        ('tablet-wide-geometry', dict(width=1032, height=1376), 'light', workspace_geometry),
+        ('tablet-overlay-geometry', dict(width=834, height=1194), 'dark', workspace_geometry),
+        ('phone-geometry', dict(width=402, height=874), 'light', workspace_geometry),
+        ('phone-landscape-geometry', dict(width=852, height=393), 'dark', workspace_geometry),
         ('wide-light', dict(width=1032, height=1376), 'light', browse),
         ('phone-light', dict(width=402, height=874), 'light', touch_reading),
         ('tablet-dark', dict(width=820, height=1180), 'dark', tablet_library),
@@ -224,7 +273,7 @@ def run(browser, public, artifacts):
     failures = []
     for label, viewport, theme, check in cases:
         context = browser.new_context(viewport=viewport, color_scheme=theme,
-                                      has_touch=check in (tablet_library, touch_reading))
+                                      has_touch=check in (tablet_library, touch_reading) or (check == workspace_geometry and label != 'desktop-geometry'))
         context.set_default_timeout(4000)
         page = context.new_page()
         page.add_init_script("""Object.defineProperty(navigator.clipboard, 'writeText', {
@@ -238,7 +287,7 @@ def run(browser, public, artifacts):
         api = Skills()
         try:
             with serve(public, api) as url:
-                if check == touch_reading:
+                if check in (touch_reading, workspace_geometry):
                     check(page, url + '/', artifacts, label)
                 elif check in (browse, tablet_library):
                     check(page, url)

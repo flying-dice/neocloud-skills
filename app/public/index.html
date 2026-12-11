@@ -6,40 +6,42 @@
   <meta name="color-scheme" content="light dark">
   <title>Skills</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" id="fleet-styles">
   <link rel="stylesheet" id="app-styles">
   <script>
     if (/^\/apps\/[^/]+$/.test(location.pathname)) {
       history.replaceState(null, '', location.pathname + '/' + location.search + location.hash);
     }
+    document.querySelector('#fleet-styles').href = './uikit.css';
     document.querySelector('#app-styles').href = './style.css';
   </script>
 </head>
 <body>
   <ui-window draws-system-chrome="false" tint-color="var(--accent)">
-    <main id="app" data-page="library">
-      <aside class="library" aria-label="Library">
+    <main id="app" class="ui-workspace" data-testid="skills-workspace">
+      <aside class="library ui-workspace-pane ui-workspace-primary" aria-label="Library" data-testid="skills-library">
         <header class="toolbar"><h1 tabindex="-1">Library</h1></header>
-        <div id="library" class="pane-content"></div>
+        <div id="library" class="ui-workspace-scroll"></div>
       </aside>
-      <section class="skill-list" aria-label="Skills">
+      <section class="skill-list ui-workspace-pane ui-workspace-list" aria-label="Skills" data-testid="skills-list-pane">
         <header class="toolbar list-bar">
-          <ui-button class="library-toggle" configuration="plain" image="sidebar" data-action="library" aria-label="Library"></ui-button>
+          <ui-button class="library-toggle ui-workspace-toggle ui-toolbar-icon" data-testid="skills-library-toggle" configuration="plain" image="sidebar" data-action="library" aria-label="Library"></ui-button>
           <div id="list-heading" class="list-heading"></div>
-          <ui-button configuration="plain" image="magnifying-glass" data-action="search" aria-controls="search-box" aria-expanded="false" aria-label="Find a skill"></ui-button>
-          <ui-button configuration="plain" image="plus" data-action="add-skill" aria-label="Add Skill"></ui-button>
+          <ui-button class="ui-toolbar-icon" configuration="plain" image="magnifying-glass" data-action="search" aria-controls="search-box" aria-expanded="false" aria-label="Find a skill"></ui-button>
+          <ui-button class="ui-toolbar-icon" configuration="plain" image="plus" data-action="add-skill" aria-label="Add Skill"></ui-button>
         </header>
-        <div id="search-box" hidden><input type="search" id="search" aria-label="Find a skill" placeholder="Find a skill"></div>
-        <div id="skill-list" class="pane-content"></div>
+        <div id="search-box" hidden><ui-search-text-field id="search" appearance="grouped" accessibility-label="Find a skill" placeholder="Find a skill"></ui-search-text-field></div>
+        <div id="skill-list" class="ui-workspace-scroll"></div>
       </section>
-      <section class="skill-detail" aria-label="Skill">
+      <section class="skill-detail ui-workspace-pane ui-workspace-detail" aria-label="Skill" data-testid="skills-reader">
         <header class="toolbar detail-bar">
-          <ui-button class="detail-back" configuration="plain" image="caret-left" data-action="back" aria-label="Back"></ui-button>
+          <ui-button class="detail-back ui-toolbar-icon ui-workspace-detail-back" data-testid="skills-reader-back" configuration="plain" image="caret-left" data-action="back" aria-label="Back"></ui-button>
           <h2 id="detail-heading" tabindex="-1">Skill</h2>
           <div id="detail-actions"></div>
         </header>
-        <div id="skill-detail" class="pane-content"></div>
+        <div id="skill-detail" class="ui-workspace-scroll"></div>
       </section>
-      <button class="scrim" type="button" data-action="library" aria-label="Close Library" tabindex="-1"></button>
+      <button class="ui-workspace-scrim" type="button" data-action="library" aria-label="Close Library" tabindex="-1"></button>
       <div id="toast" role="status"></div>
     </main>
     <dialog id="editor" aria-labelledby="editor-title"></dialog>

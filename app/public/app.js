@@ -9,8 +9,8 @@ const icon = (name, size = 20) => `<ui-image-view image="${name}" point-size="${
 const button = (label, action, image, classes = '', text = '') =>
   `<ui-button configuration="plain" tabindex="0" class="${classes}" image="${image}" data-action="${action}" aria-label="${esc(label)}">${esc(text)}</ui-button>`;
 const fold = str => String(str).toLocaleLowerCase();
-const wide = matchMedia('(min-width: 900px)');
-const compact = matchMedia('(max-width: 699px)');
+const wide = matchMedia('(width >= 900px)');
+const compact = matchMedia('(width < 700px)');
 const linked = Number(new URLSearchParams(location.search).get('skill'));
 const state = { skills: [], skill: null, file: null, tag: '', query: '', mode: 'Preview', page: linked ? 'detail' : 'library', error: '', loaded: false };
 const root = $('#app');
@@ -22,6 +22,7 @@ let toastTimer;
 let pending = false;
 let chooseInitial = true;
 let rootScroll = 0;
+let libraryOverlay = false;
 const mainFile = () => state.skill?.files.find(file => file.path === 'SKILL.md');
 const isMarkdown = file => /\.(md|markdown)$/i.test(file?.path ?? '');
 const selected = () => state.skill?.files.find(file => file.id === state.file) || mainFile();
@@ -141,8 +142,16 @@ function skillSymbol(skill) {
   return 'file-text';
 }
 
+function renderLayout() {
+  const showLibrary = compact.matches ? state.page === 'library' : libraryOverlay && !wide.matches;
+  root.classList.toggle('show-primary', showLibrary);
+  root.classList.toggle('show-detail', state.page === 'detail');
+  $('.library-toggle').setAttribute('aria-expanded', String(showLibrary));
+  $('.detail-back').classList.toggle('ui-toolbar-icon--glass', compact.matches);
+}
+
 function render() {
-  root.dataset.page = state.page;
+  renderLayout();
   const tags = new Map();
   for (const skill of state.skills) for (const tag of skill.tags) tags.set(tag, (tags.get(tag) || 0) + 1);
   $('#library').innerHTML = `${libraryRow('All Skills', 'archive', '', state.skills.length)}
@@ -226,7 +235,7 @@ function renderDetail() {
   $('.detail-back').setAttribute('aria-label', file && !isRoot ? `Back to ${skill.name}` : 'Back');
   $('#detail-actions').innerHTML = file ? [
     button('Copy Text', 'copy', 'copy', 'wide-action'),
-    button('Edit', 'edit', 'note-pencil', 'glass edit-action'),
+    button('Edit', 'edit', 'note-pencil', 'ui-toolbar-icon ui-toolbar-icon--glass edit-action'),
     button('Skill actions', 'more', 'dots-three-circle', 'more-action'),
   ].join('') : '';
   if (!file) {
@@ -368,7 +377,7 @@ function confirm(title, text, verb, action, cancel = 'Cancel') {
 function addSkill() {
   formDialog('Add Skill', 'Name', '', checkName, async (name, description) => {
     const made = await api('skills', 'POST', { name, description });
-    state.tag = state.query = $('#search').value = '';
+    state.tag = state.query = $('#search').text = '';
     return async () => {
       await openSkill(made.id, true);
       await refresh({ mutation: true });
@@ -533,7 +542,7 @@ function editor() {
 
 function navigate(page, heading) {
   state.page = page;
-  root.dataset.page = page;
+  renderLayout();
   heading?.focus();
 }
 
@@ -556,9 +565,9 @@ function toggleLibrary() {
     navigate('library', $('.library h1'));
     return;
   }
-  const visible = root.classList.toggle('show-library');
-  $('.library-toggle').setAttribute('aria-expanded', String(visible));
-  (visible ? $('.library h1') : $('.library-toggle')).focus();
+  libraryOverlay = !libraryOverlay;
+  renderLayout();
+  (libraryOverlay ? $('.library h1') : $('.library-toggle')).focus();
 }
 
 const actions = {
@@ -590,13 +599,12 @@ const actions = {
   tag(control) {
     ++generation;
     state.tag = control.dataset.tag;
-    state.query = $('#search').value = '';
+    state.query = $('#search').text = '';
     if (state.tag && state.skill && !state.skill.metadata.tags.includes(state.tag)) {
       state.skill = null;
       state.file = null;
     }
-    root.classList.remove('show-library');
-    $('.library-toggle').setAttribute('aria-expanded', 'false');
+    libraryOverlay = false;
     state.page = 'list';
     render();
     $('#list-heading h1').focus();
@@ -627,7 +635,7 @@ document.addEventListener('primaryActionTriggered', event => {
   if (control) runAction(control.dataset.action, control);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && root.classList.contains('show-library') && !prompt.open && !editorDialog.open) {
+  if (event.key === 'Escape' && libraryOverlay && !compact.matches && !prompt.open && !editorDialog.open) {
     toggleLibrary();
   }
 });
@@ -636,12 +644,14 @@ editorDialog.addEventListener('cancel', event => {
   event.preventDefault();
   fileEditor?.cancel();
 });
-$('#search').addEventListener('input', event => { state.query = event.target.value; render(); });
-compact.addEventListener('change', renderDetail);
-wide.addEventListener('change', () => {
-  root.classList.remove('show-library');
-  $('.library-toggle').setAttribute('aria-expanded', 'false');
-});
+$('#search').addEventListener('editingChanged', event => { state.query = event.detail.text; render(); });
+function resetOverlay() {
+  libraryOverlay = false;
+  renderLayout();
+  renderDetail();
+}
+compact.addEventListener('change', resetOverlay);
+wide.addEventListener('change', resetOverlay);
 window.addEventListener('online', () => refresh());
 window.addEventListener('beforeunload', event => { if (fileEditor?.dirty()) event.preventDefault(); });
 setInterval(() => { if (!document.hidden) refresh({ quiet: true }); }, 5000);
