@@ -40,11 +40,6 @@ export const otherFields = info => Object.entries(info.fields)
   .map(([key, value]) => [key, typeof value === 'string' ? value : JSON.stringify(value)]);
 
 /** A path cut in the middle: the head may shrink with an ellipsis, the file name stays (decision 009). */
-export function splitPath(path) {
-  const split = Math.max(path.lastIndexOf('/') + 1, path.length - Math.min(12, Math.ceil(path.length / 3)));
-  return [path.slice(0, split), path.slice(split)];
-}
-
 export const stripFront = text => text.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/, '');
 
 /** Markdown as safe HTML: raw HTML stays text, links open elsewhere, code and tables scroll by keyboard too. */

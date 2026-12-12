@@ -9,6 +9,14 @@ The approved [Skills iPhone and iPad baseline](../approval/index.md) governs the
 - The wide reader opens the first skill by default. Compact launches open Library unless a skill link was supplied. Search is available from the list toolbar and keeps its state across reading navigation.
 - The window follows the approved card on the shared Fleet UI Kit: the purple accent, the grey Library beside a white list and a white reader, 38 pt tiles in the list and the 48 pt tile in the reader. Desktop windows use the iPad composition. Edit, Copy Text, Add File, renaming and deleting are in the reader's Skill actions menu, which the card shows as its only reader toolbar action; phones also show Edit beside it. Search stays in the list toolbar.
 
+## Design notes for the product owner
+
+Recorded under the product owner's rulings of 13 December 2026 ([portfolio decisions, "Product owner rulings, 13 December 2026"](https://github.com/flying-dice/neocloud-apps/blob/main/design/2026-12-12-portfolio-decisions.md)), which name each case below.
+
+- **Search on the iPad and desktop list (story 003).** The iPad card's list bar draws only Add Skill. Story 003 puts a search field above the list, so the list bar keeps its search button (Find a skill) beside Add Skill from 700 pt up, and the field opens under the count. Controls a story needs that the card does not draw stay visible.
+- **Edit and More on the phone reader (stories 007 and 013, with 011).** The iPhone card's reader bar draws only the compose (Edit) button. Story 007 puts Delete Skill in the skill's More menu, red and last, and story 013 puts Copy in the More menu when narrow; Add File and the renames sit there with them. So the phone reader bar shows Edit (story 011's editor) and the Skill actions More.
+- **Tags in name order (story 012).** The iPad card's sample Library lists release, quality, writing; story 012 lists the tags "in name order", so the build lists quality, release, writing. A story's rule beats the card's sample content.
+
 ## Installed app review
 
 The iPad captures show the full library, list and reader. The iPhone captures show the same skill reached through compact navigation. The browser review exercised touch and keyboard controls, tag filtering and search, and recovery of a draft after a refused save.

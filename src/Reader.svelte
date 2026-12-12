@@ -1,6 +1,6 @@
 <script>
   import { UIMenu, UIMenuAction } from '../node_modules/uikit-lit/dist/foundation/menu.js';
-  import { isMarkdown, otherFields, renderMarkdown, skillSymbol, splitPath } from './skill.js';
+  import { isMarkdown, otherFields, renderMarkdown, skillSymbol } from './skill.js';
   import { addFile, app, back, chooseTag, copy, edit, isRoot, openFile, readerTitle, removeFile, removeSkill, renameFile,
     renameSkill, selected } from './skills.svelte.js';
 
@@ -90,11 +90,12 @@
           <h2 id="files-title" class="ui-section-header">Files</h2>
           <ul class="ui-list ui-list--inset-grouped">
             {#each files as item (item.id)}
-              {@const [head, tail] = splitPath(item.path)}
               <li>
                 <button class="ui-list-row" type="button" aria-label={'Open ' + item.path} title={item.path} onclick={() => openFile(item.id)}>
                   <span class="ui-list-media"><ui-image-view image="doc.text" point-size="17" tint-color="currentColor" aria-hidden="true"></ui-image-view></span>
-                  <span class="ui-list-content ui-mono file-path"><span>{head}</span><span>{tail}</span></span>
+                  <!-- A file's path in the row's monospaced 15, cut in the middle so its ending stays (decision 009) -->
+                  <ui-label class="ui-list-content" text={item.path} font="monospaced:15" text-color="currentColor"
+                    number-of-lines="1" line-break-mode="byTruncatingMiddle"></ui-label>
                   <ui-image-view class="ui-list-chevron" image="chevron.forward" point-size="13" symbol-weight="semibold"
                     tint-color="currentColor" aria-hidden="true"></ui-image-view>
                 </button>
@@ -113,7 +114,7 @@
         {#if preview}
           {@html renderMarkdown(root ? info.markdown : file.text)}
         {:else}
-          <div class="source">
+          <div class="source ui-list-value--mono">
             {#each lines as line, index (index)}
               <div class="source-line"><span class="ui-list-secondary" aria-hidden="true">{index + 1}</span><span>{line || ' '}</span></div>
             {/each}
