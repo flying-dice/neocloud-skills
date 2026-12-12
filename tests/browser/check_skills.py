@@ -26,8 +26,8 @@ def skill(page, name):
 
 
 def action(page, name):
-    button(page, 'Skill actions').click()
-    submit(page, name)
+    button(page, 'Skill actions').filter(visible=True).click()
+    page.get_by_role('menu').get_by_text(name, exact=True).click()
 
 
 def submit(page, name):
@@ -64,7 +64,7 @@ def browse(page, url):
     expect(page.get_by_text('Operations', exact=False)).to_be_visible()
     expect(page.get_by_text('Repeatable launch checks', exact=True).last).to_be_visible()
     expect(page.locator('#skill-detail textarea')).to_have_count(0)
-    button(page, 'Copy Text').click()
+    action(page, 'Copy Text')
     expect(page.get_by_role('status').filter(has_text=re.compile('copied', re.I))).to_be_visible()
     assert page.evaluate('window.copiedSkillText') == ROOT + BODY
     tab(page, 'Source').click()
@@ -97,7 +97,7 @@ def touch_reading(page, url, output, label):
     page.get_by_role('button', name=re.compile('^Back(?:$| to launch-checks)')).filter(visible=True).tap()
     expect(page.get_by_role('heading', name='Launch checklist')).to_be_visible()
     button(page, 'Back').tap()
-    expect(skill(page, 'launch-checks')).to_have_attribute('aria-pressed', 'true')
+    expect(skill(page, 'launch-checks')).to_have_attribute('aria-current', 'true')
     expect(page.locator('#skill-detail')).not_to_be_visible()
     button(page, 'Library').tap()
     expect(row(page, re.compile('^All Skills'))).to_be_visible()
@@ -139,7 +139,7 @@ def library_tag_legibility(page, url, api):
         assert short_row.bounding_box()['height'] >= 44
         assert short_label.evaluate('label => label.scrollWidth <= label.clientWidth')
         short_row.click()
-        expect(short_row).to_have_attribute('aria-pressed', 'true')
+        expect(short_row).to_have_attribute('aria-current', 'true')
         assert short_label.evaluate('label => label.scrollWidth <= label.clientWidth')
         assert long_label.evaluate("""label => {
             const style = getComputedStyle(label);

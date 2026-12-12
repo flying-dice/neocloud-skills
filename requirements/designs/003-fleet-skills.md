@@ -7,6 +7,7 @@ The approved [Skills iPhone and iPad baseline](../approval/index.md) governs the
 - Add, edit, rename, copy and delete work against the app endpoints. Refused writes retain the current draft and show the server's reason. The read-only agent operations preserve their existing responses.
 - The same build starts at the ordinary and slashless app mount. The checkout and packaged app carry the Fleet controls and Markdown renderer locally.
 - The wide reader opens the first skill by default. Compact launches open Library unless a skill link was supplied. Search is available from the list toolbar and keeps its state across reading navigation.
+- The window follows the approved card on the shared Fleet UI Kit: the purple accent, the grey Library beside a white list and a white reader, 38 pt tiles in the list and the 48 pt tile in the reader. Desktop windows use the iPad composition. Edit, Copy Text, Add File, renaming and deleting are in the reader's Skill actions menu, which the card shows as its only reader toolbar action; phones also show Edit beside it. Search stays in the list toolbar.
 
 ## Installed app review
 

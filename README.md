@@ -8,10 +8,10 @@ Skills keeps text bundles consisting of one protected SKILL.md and zero or more 
 neocloud dev app
 ```
 
-A clean checkout carries Fleet UIKit and Markdown-it. Regenerate the browser assets when changing the Fleet entry, build script or locked dependencies.
+The window is a Svelte 5 app (`src/`) on the Fleet UI Kit pinned in `package.json`, with Markdown-it bundled. `npm run build` writes the release files to `app/public/`, which is not committed. `npm run dev` serves it with Vite; set `SKILLS_API_ORIGIN` to an installed node to proxy `/api`.
 
 ```sh
-npm ci --ignore-scripts
+npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 ```
 
