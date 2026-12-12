@@ -8,6 +8,7 @@ import '../node_modules/uikit-lit/dist/foundation/system-fonts.js';
 import '../node_modules/uikit-lit/dist/components/templates/window.js';
 import '../node_modules/uikit-lit/dist/components/atoms/button.js';
 import '../node_modules/uikit-lit/dist/components/atoms/image-view.js';
+import '../node_modules/uikit-lit/dist/components/atoms/icon-tile.js';
 import '../node_modules/uikit-lit/dist/components/atoms/search-text-field.js';
 import '../node_modules/uikit-lit/dist/components/atoms/segmented-control.js';
 import '../node_modules/uikit-lit/dist/components/molecules/content-unavailable-view.js';

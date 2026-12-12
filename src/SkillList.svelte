@@ -1,5 +1,4 @@
 <script>
-  import IconTile from './IconTile.svelte';
   import { count, matches, meta, skillSymbol } from './skill.js';
   import { addSkill, app, listTitle, openSkill, refresh, showLibrary, toggleLibrary, toggleSearch } from './skills.svelte.js';
 
@@ -29,11 +28,13 @@
     {#if app.compact}
       <header class="ui-title-bar"><h1 id="list-title" class="ui-title-bar-title" tabindex="-1">{listTitle()}</h1></header>
     {/if}
-    <p class="count ui-list-secondary">{count(rows.length, 'skill')}</p>
-    {#if app.searchOpen}
-      <ui-search-text-field id="search" class="search" appearance="grouped" accessibility-label="Find a skill" placeholder="Find a skill"
-        text={app.query} oneditingChanged={event => { app.query = event.detail.text; }}></ui-search-text-field>
-    {/if}
+    <div class="ui-list-header">
+      <p class="ui-list-header-summary count">{count(rows.length, 'skill')}</p>
+      {#if app.searchOpen}
+        <ui-search-text-field id="search" appearance="grouped" accessibility-label="Find a skill" placeholder="Find a skill"
+          text={app.query} oneditingChanged={event => { app.query = event.detail.text; }}></ui-search-text-field>
+      {/if}
+    </div>
   </div>
   <div id="skill-list" class="ui-workspace-scroll items">
     {#if !app.loaded}
@@ -61,7 +62,7 @@
           <li>
             <button class="ui-list-row ui-list-row--media" type="button" aria-current={app.skill?.id === skill.id}
               onclick={() => openSkill(skill.id, app.compact)}>
-              <IconTile symbol={skillSymbol(skill)} />
+              <ui-icon-tile image={skillSymbol(skill)} point-size="20"></ui-icon-tile>
               <span class="ui-list-content">
                 <span class="ui-list-title">{skill.name}</span>
                 {#if skill.description}<span class="ui-list-subtitle ui-list-secondary">{skill.description}</span>{/if}

@@ -1,6 +1,5 @@
 <script>
   import { UIMenu, UIMenuAction } from '../node_modules/uikit-lit/dist/foundation/menu.js';
-  import IconTile from './IconTile.svelte';
   import { isMarkdown, otherFields, renderMarkdown, skillSymbol, splitPath } from './skill.js';
   import { addFile, app, back, chooseTag, copy, edit, isRoot, openFile, readerTitle, removeFile, removeSkill, renameFile,
     renameSkill, selected } from './skills.svelte.js';
@@ -45,15 +44,15 @@
       </div>
     {/if}
   </header>
-  <div id="skill-detail" class="ui-workspace-scroll reader">
+  <div id="skill-detail" class="ui-workspace-scroll ui-detail-stack reader">
     {#if !file}
       <ui-content-unavailable-view layout="compact" heading-level="2" image="doc.text" text="Select a Skill"
         secondary-text={app.error || 'Open a skill to read its instructions and files.'}></ui-content-unavailable-view>
     {:else}
-      <header class="hero">
-        <IconTile symbol={root ? skillSymbol(skill) : 'doc.text'} size={26} />
-        <div>
-          <h1 class="hero-title ui-list-title" title={root ? skill.name : file.path}>{root ? skill.name : file.path}</h1>
+      <header class="ui-inspector-header hero">
+        <ui-icon-tile image={root ? skillSymbol(skill) : 'doc.text'} point-size="26"></ui-icon-tile>
+        <div class="ui-list-content">
+          <h1 class="ui-inspector-header-title ui-list-title" title={root ? skill.name : file.path}>{root ? skill.name : file.path}</h1>
           <p class="ui-list-title ui-list-value--mono ui-list-secondary">{root ? file.path : skill.name}</p>
         </div>
       </header>
@@ -95,7 +94,7 @@
               <li>
                 <button class="ui-list-row" type="button" aria-label={'Open ' + item.path} title={item.path} onclick={() => openFile(item.id)}>
                   <span class="ui-list-media"><ui-image-view image="doc.text" point-size="17" tint-color="currentColor" aria-hidden="true"></ui-image-view></span>
-                  <span class="ui-list-content file-path"><span>{head}</span><span>{tail}</span></span>
+                  <span class="ui-list-content ui-mono file-path"><span>{head}</span><span>{tail}</span></span>
                   <ui-image-view class="ui-list-chevron" image="chevron.forward" point-size="13" symbol-weight="semibold"
                     tint-color="currentColor" aria-hidden="true"></ui-image-view>
                 </button>

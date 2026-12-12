@@ -24,7 +24,7 @@
     <h1 id="library-title" class="ui-title-bar-title" class:ui-title-bar-title--inline={!app.compact} tabindex="-1"
       data-testid="skills-library-title">Library</h1>
   </header>
-  <nav id="library" class="ui-workspace-scroll library" aria-label="Library">
+  <nav id="library" class="ui-workspace-scroll ui-sidebar-content library" aria-label="Library">
     <ul class="ui-list ui-list--spaced">
       {@render row('All Skills', 'square.stack', '', app.skills.length)}
     </ul>

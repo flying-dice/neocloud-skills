@@ -11,16 +11,16 @@
   --ui-prose-heading-gap: 10px;
 }
 
-/* Pane titles beside each other sit 6 low on a 57 pt bar, as on the iPad card (the reader's hairline at 56); the count
-   10 up into the bar under its title, centred at 57, so the list's hairline falls at 80. The count is words only: it lets
-   presses through to the bar's buttons it overlaps. */
+/* Pane titles beside each other sit 6 low on a 57 pt bar, as on the iPad card (the Kit's 56 with 5 puts the panes' text
+   1 above it); the count 10 up into the bar under its title, centred at 57, so the list's hairline falls at 81. The count
+   is words only: it lets presses through to the bar's buttons it overlaps. */
 @media (width >= 700px) {
   .ui-workspace { --ui-title-bar-height: 57px; --ui-title-bar-padding-top: 6px; }
   .count { margin-block-start: -10px; pointer-events: none; }
 }
 
 /* Library: rows 12 in from the pane and 10 under its title; TAGS 9 under All Skills, on the row text */
-.library { padding: 10px 12px 12px; }
+.library { --ui-sidebar-padding: 10px 12px 12px; }
 .tags { margin-block-start: 9px; --ui-section-header-inset: 12px; }
 /* A tag keeps its name in the narrower wide Library (900 to 1031): the row insets and gaps shrink towards 4 */
 @media (900px <= width < 1032px) {
@@ -31,10 +31,10 @@
   }
 }
 
-/* List: the count under its title; search and rows 10 in from the pane; the card's 38 pt tiles, Footnote 13/18
-   descriptions and its 119 pt row pitch */
-.count { margin-inline: 16px; margin-block-end: 13px; font: var(--fleet-font-subheadline); }
-.search { display: flex; margin: 0 10px 10px; }
+/* List: the count 16 in and 13 over the hairline; search and rows 10 in from the pane; the card's 38 pt tiles, Footnote
+   13/18 descriptions and its 119 pt row pitch */
+#list-pane .ui-list-header { --ui-list-header-padding: 0 10px 10px; --ui-list-header-gap: 10px; }
+.count { margin-inline: 6px; margin-block-end: 3px; }
 .items {
   padding: 10px 10px 24px; --ui-icon-tile-size: 38px;
   --ui-list-subtitle-font-size: 13px; --ui-list-subtitle-line-height: 18px; --ui-list-media-row-padding: 11px 10px 10px;
@@ -43,18 +43,17 @@
 /* Reader: 20 in, 20 between groups; the 48 pt tile beside the Title 1 name and its file; Headline group titles;
    the tags 8 under the description; the 32 pt Preview/Source across the column, 17 under Files and 14 over the text */
 .reader {
-  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; padding: 21px 20px 32px;
+  --ui-detail-stack-gap: 20px; --ui-detail-stack-padding: 21px 20px 32px;
   --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px;
 }
-.hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
-  --ui-icon-tile-size: 48px; --ui-icon-tile-radius: 12px; }
-.hero-title { font: var(--fleet-font-title1); }
+/* The tile centred on the name and its file, as on the card */
+.hero { --ui-inspector-header-align: center; --ui-inspector-tile-size: 48px; --ui-inspector-title-font: var(--fleet-font-title1); }
 .properties .ui-action-bar { margin-block-start: 8px; }
 .mode { display: flex; }
 .reader .mode { margin-block: -3px -6px; }
 
-/* A file's path in mono, cut in the middle so its name stays (decision 009) */
-.file-path { display: flex; font-family: var(--fleet-font-family-mono); }
+/* A file's path (monospaced), cut in the middle so its name stays (decision 009) */
+.file-path { display: flex; }
 .file-path > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-path > :last-child { flex: none; white-space: pre; }
 
