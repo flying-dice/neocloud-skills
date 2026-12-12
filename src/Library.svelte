@@ -30,7 +30,7 @@
     </ul>
     {#if tags.length}
       <section class="ui-section tags" aria-labelledby="tags-title">
-        <h2 id="tags-title" class="ui-section-header ui-list-secondary">Tags</h2>
+        <h2 id="tags-title" class="ui-section-header ui-section-header--caps">Tags</h2>
         <ul class="ui-list ui-list--spaced">
           {#each tags as [tag, total] (tag)}{@render row(tag, 'tag', tag, total)}{/each}
         </ul>

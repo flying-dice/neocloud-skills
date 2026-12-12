@@ -6,7 +6,7 @@ import re
 
 from playwright.sync_api import expect, sync_playwright
 
-from fixture import BODY, ROOT, Skills, serve
+from fixture import BODY, ROOT, CardSkills, Skills, serve
 
 
 def button(page, name):
@@ -289,12 +289,83 @@ def workspace_geometry(page, url, output, label):
         page.screenshot(path=output / f'{label}.png', animations='disabled', caret='hide')
 
 
+HIT_AREA = """element => {
+    const rect = element.getBoundingClientRect();
+    const owns = hit => { for (let node = hit; node; node = node.parentNode || node.host) if (node === element) return true; return false; };
+    const reach = (dx, dy) => {
+        let n = 0;
+        while (n < 40 && owns(document.elementFromPoint(rect.x + rect.width / 2 + dx * (n + 1), rect.y + rect.height / 2 + dy * (n + 1)))) n++;
+        return n;
+    };
+    return { height: rect.height, hitHeight: reach(0, -1) + reach(0, 1) + 1, hitWidth: Math.min(rect.width, reach(-1, 0) + reach(1, 0) + 1) };
+}"""
+
+
+def box(locator):
+    return locator.evaluate('element => element.getBoundingClientRect().toJSON()')
+
+
+def card_geometry(page, url, output, label):
+    """The approved card's three skills at the card's own iPad and iPhone sizes, measured against the card."""
+    page.goto(url)
+    page.evaluate('document.fonts.ready')
+    phone = page.viewport_size['width'] < 700
+    if phone:
+        row(page, re.compile('^All Skills')).click()
+    target = skill(page, 'release-check')
+    target.click()
+    expect(page.get_by_role('heading', name='Release check')).to_be_visible()
+    if not phone:
+        # Opening a skill beside the list keeps focus on its row (the reader shows it; nothing hid the row).
+        page.wait_for_timeout(300)
+        expect(target).to_be_focused()
+        rows = page.locator('#skill-list .ui-list-row')
+        expect(rows).to_have_count(3)
+        count = box(page.locator('.count'))
+        head = box(page.locator('#list-pane .ui-workspace-pane-header'))
+        tops = [box(rows.nth(index))['y'] for index in range(3)]
+        # The card at 1032: the count centred at 57.5, the hairline at 80, rows from 91 on a 119 pt pitch.
+        assert abs(count['y'] + count['height'] / 2 - 57.5) <= 1, count
+        assert abs(head['bottom'] - 81) <= 1, head
+        assert abs(tops[0] - 91) <= 1 and all(abs(b - a - 119) <= 1 for a, b in zip(tops, tops[1:])), tops
+        # Footnote 13/18 descriptions, each shown whole on two lines.
+        for subtitle in page.locator('#skill-list .ui-list-subtitle').all():
+            assert subtitle.evaluate("""element => getComputedStyle(element).fontSize === '13px'
+                && getComputedStyle(element).lineHeight === '18px' && element.scrollHeight <= element.clientHeight + 1""")
+        # The reader: its hairline at 56 and the 48 pt hero 21 under it, as on the card.
+        assert abs(box(page.locator('#reader-pane .ui-workspace-pane-header'))['bottom'] - 57) <= 1
+        assert abs(box(page.locator('.hero'))['y'] - 78) <= 1
+    else:
+        # The iPhone card: the title centred between the round buttons, Before publishing on the paragraphs' 10.
+        title = box(page.locator('#detail-heading'))
+        assert abs(title['x'] + title['width'] / 2 - page.viewport_size['width'] / 2) <= 1, title
+    paragraph = box(page.locator('#skill-detail .ui-prose > p').first)
+    heading = box(page.get_by_role('heading', name='Before publishing'))
+    assert abs(heading['y'] - paragraph['bottom'] - 10) <= 0.5, (paragraph, heading)
+    # The card's 24 pt tags and 32 pt Preview/Source stay drawn at that size, each a 44 pt target.
+    controls = page.locator('#skill-detail .properties button.ui-pill').all() + [page.locator('#skill-detail .mode')]
+    for control in controls:
+        control.scroll_into_view_if_needed()
+        area = control.evaluate(HIT_AREA)
+        assert area['height'] in (24, 32) and area['hitHeight'] >= 44 and area['hitWidth'] >= 44, area
+    page.locator('#skill-detail .mode').evaluate('element => element.scrollIntoView({ block: "center" })')
+    mode = box(page.locator('#skill-detail .mode'))
+    page.mouse.click(mode['x'] + mode['width'] * 0.75, mode['y'] - 5)
+    expect(page.locator('#skill-detail article')).to_contain_text('version: 1.2.0')
+    no_overflow(page)
+    if output:
+        page.evaluate('document.activeElement?.blur()')
+        page.screenshot(path=output / f'{label}.png', animations='disabled', caret='hide')
+
+
 def run(browser, public, artifacts):
     cases = [
         ('desktop-geometry', dict(width=1000, height=660), 'light', workspace_geometry),
         ('library-tag-legibility-light', dict(width=980, height=640), 'light', library_tag_legibility),
         ('library-tag-legibility-dark', dict(width=980, height=640), 'dark', library_tag_legibility),
         ('tablet-wide-geometry', dict(width=1032, height=1376), 'light', workspace_geometry),
+        ('card-ipad', dict(width=1032, height=1376), 'light', card_geometry),
+        ('card-iphone', dict(width=393, height=852), 'light', card_geometry),
         ('tablet-overlay-geometry', dict(width=834, height=1194), 'dark', workspace_geometry),
         ('phone-geometry', dict(width=402, height=874), 'light', workspace_geometry),
         ('phone-landscape-geometry', dict(width=852, height=393), 'dark', workspace_geometry),
@@ -308,7 +379,8 @@ def run(browser, public, artifacts):
     failures = []
     for label, viewport, theme, check in cases:
         context = browser.new_context(viewport=viewport, color_scheme=theme,
-                                      has_touch=check in (tablet_library, touch_reading) or (check == workspace_geometry and label != 'desktop-geometry'))
+                                      has_touch=check in (tablet_library, touch_reading, card_geometry)
+                                      or (check == workspace_geometry and label != 'desktop-geometry'))
         context.set_default_timeout(4000)
         page = context.new_page()
         page.add_init_script("""Object.defineProperty(navigator.clipboard, 'writeText', {
@@ -319,10 +391,10 @@ def run(browser, public, artifacts):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('response', lambda response: failed_assets.append(response.url)
                 if response.status >= 400 and '/api/' not in response.url else None)
-        api = Skills()
+        api = CardSkills() if check == card_geometry else Skills()
         try:
             with serve(public, api) as url:
-                if check in (touch_reading, workspace_geometry):
+                if check in (touch_reading, workspace_geometry, card_geometry):
                     check(page, url + '/', artifacts, label)
                 elif check in (browse, tablet_library):
                     check(page, url)

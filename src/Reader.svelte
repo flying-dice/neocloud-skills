@@ -29,7 +29,7 @@
 
 <section id="reader-pane" class="ui-workspace-detail ui-workspace-detail--plain ui-workspace-pane" aria-label="Skill"
   data-testid="skills-reader" inert={app.libraryOpen && !app.wide && !app.compact}>
-  <header class="ui-title-bar pane-head reader-bar">
+  <header class="ui-title-bar ui-workspace-pane-header" class:ui-title-bar--centered={app.compact}>
     <ui-button class="ui-toolbar-icon" class:ui-workspace-detail-back={root || !file} class:ui-toolbar-icon--glass={app.compact}
       configuration="plain" image="chevron.backward" aria-label={file && !root ? 'Back to ' + skill.name : 'Back'}
       data-testid="skills-reader-back" onprimaryActionTriggered={back}></ui-button>
@@ -107,7 +107,7 @@
         </section>
       {/if}
       {#if markdown}
-        <ui-segmented-control class="mode" items="Preview,Source" selectedSegmentIndex={app.mode === 'Preview' ? 0 : 1}
+        <ui-segmented-control class="ui-segmented-control--capsule mode" items="Preview,Source" selectedSegmentIndex={app.mode === 'Preview' ? 0 : 1}
           aria-label="Reading mode" onvalueChanged={event => { app.mode = event.detail.selectedSegmentIndex ? 'Source' : 'Preview'; }}></ui-segmented-control>
       {/if}
       <article class="ui-prose">

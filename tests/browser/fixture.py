@@ -179,3 +179,38 @@ class Skills:
     def unhandled(self, method, path, data):
         self.unexpected.append((method, path, data))
         return self.error(405, 'Unexpected fixture request.')
+
+
+CARD_RELEASE = ('---\ndescription: Verify evidence before publishing a release.\nversion: 1.2.0\ntags: [release, quality]\n---\n\n'
+                '# Release check\n\nConfirm the version, evidence and published link.\n\n## Before publishing\n\n'
+                '- Confirm the tag matches the release.\n- Open each verification link.\n- Record the exact version in the handover.\n')
+CARD_REVIEW = ('---\ndescription: Review a change against its acceptance criteria.\nversion: 1.0.0\ntags: [quality]\n---\n\n'
+               '# Review changes\n')
+CARD_HANDOVER = '---\ndescription: Summarise work so another person can pick it up.\ntags: [writing]\n---\n\n# Write handover\n'
+
+
+class CardSkills(Skills):
+    """The approved card's three skills (design/2026-12-03-migration-review/07-skills.png), with its front matter and files."""
+
+    def __init__(self):
+        super().__init__()
+        self.skills = {
+            1: {'id': 1, 'name': 'release-check', 'files': [
+                self.file(1, 11, 'SKILL.md', CARD_RELEASE),
+                self.file(1, 12, 'checks.md', '# Checks\n\n- Tag\n- Links\n'),
+                self.file(1, 13, 'rollout.md', '# Rollout\n'),
+            ]},
+            2: {'id': 2, 'name': 'review-changes', 'files': [
+                self.file(2, 21, 'SKILL.md', CARD_REVIEW),
+                self.file(2, 22, 'criteria.md', '# Criteria\n'),
+            ]},
+            3: {'id': 3, 'name': 'write-handover', 'files': [self.file(3, 31, 'SKILL.md', CARD_HANDOVER)]},
+        }
+
+    @staticmethod
+    def metadata(skill):
+        _, front, markdown = skill['files'][0]['text'].split('---\n', 2)
+        fields = dict(re.findall(r'^(\w+): (.*)$', front, re.M))
+        tags = [tag.strip() for tag in fields.get('tags', '[]').strip('[]').split(',') if tag.strip()]
+        return dict(is_front_matter=True, description=fields.get('description', ''), version=fields.get('version', ''),
+                    tags=tags, fields={}, markdown=markdown.lstrip('\n'))

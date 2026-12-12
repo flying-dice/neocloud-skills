@@ -14,7 +14,7 @@
 
 <section id="list-pane" class="ui-workspace-list ui-workspace-list--plain ui-workspace-pane" aria-label="Skills"
   data-testid="skills-list-pane" inert={app.libraryOpen && !app.wide && !app.compact}>
-  <div class="pane-head">
+  <div class="ui-workspace-pane-header">
     <header class="ui-title-bar">
       <ui-button id="library-toggle" class="ui-toolbar-icon ui-workspace-toggle" class:ui-toolbar-icon--glass={app.compact}
         configuration="plain" image="sidebar.left" aria-label="Library" aria-controls="library-pane" aria-expanded={showLibrary()}
@@ -60,7 +60,7 @@
         {#each rows as skill (skill.id)}
           <li>
             <button class="ui-list-row ui-list-row--media" type="button" aria-current={app.skill?.id === skill.id}
-              onclick={() => openSkill(skill.id, true)}>
+              onclick={() => openSkill(skill.id, app.compact)}>
               <IconTile symbol={skillSymbol(skill)} />
               <span class="ui-list-content">
                 <span class="ui-list-title">{skill.name}</span>

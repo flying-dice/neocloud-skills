@@ -20,21 +20,21 @@
   }
 </script>
 
-<dialog id="editor" bind:this={dialog} class="ui-sheet editor" aria-labelledby="editor-title"
+<dialog id="editor" bind:this={dialog} class="ui-sheet ui-sheet--full-screen editor" aria-labelledby="editor-title"
   oncancel={event => { event.preventDefault(); cancelEdit(); }}>
   {#if editor}
     <form class="editor-form" onsubmit={event => { event.preventDefault(); void save(); }}>
-      <header class="ui-title-bar">
+      <header class="ui-title-bar ui-title-bar--centered">
         <button class="ui-toolbar-back" type="button" onclick={cancelEdit}>Cancel</button>
-        <h2 id="editor-title" class="ui-title-bar-title ui-title-bar-title--inline">{editor.file.path}</h2>
-        <button class="ui-toolbar-back" type="submit" disabled={!canSave(editor)}>Save</button>
+        <h2 id="editor-title" class="ui-title-bar-title">{editor.file.path}</h2>
+        <div class="ui-title-bar-actions"><button class="ui-toolbar-back" type="submit" disabled={!canSave(editor)}>Save</button></div>
       </header>
       {#if isMarkdown(editor.file)}
-        <ui-segmented-control class="mode" items="Write,Preview" selectedSegmentIndex={editor.mode === 'Write' ? 0 : 1}
+        <ui-segmented-control class="ui-segmented-control--capsule mode" items="Write,Preview" selectedSegmentIndex={editor.mode === 'Write' ? 0 : 1}
           aria-label="Editor mode" onvalueChanged={event => { editor.mode = event.detail.selectedSegmentIndex ? 'Preview' : 'Write'; }}></ui-segmented-control>
       {/if}
       {#if editor.error}<p class="ui-section-footer ui-section-footer--error" role="alert">{editor.error}</p>{/if}
-      <textarea aria-label="File text" spellcheck="false" hidden={editor.mode === 'Preview'} readonly={editor.saving}
+      <textarea class="ui-editor ui-editor--mono draft" aria-label="File text" spellcheck="false" hidden={editor.mode === 'Preview'} readonly={editor.saving}
         value={editor.draft} oninput={write}></textarea>
       {#if editor.mode === 'Preview'}
         <article class="ui-prose preview">{@html renderMarkdown(isRoot(editor.file) ? stripFront(editor.draft) : editor.draft)}</article>

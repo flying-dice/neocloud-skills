@@ -1,52 +1,56 @@
 /* What the approved Skills card has of its own (neocloud-apps/design/2026-12-03-migration-review/07-skills.png).
-   The accent is the window's tint-color (App.svelte); everything else is the kit's. */
+   The accent is the window's tint-color (App.svelte); everything else is the kit's, set through its per-card hooks. */
 
-/* The card's dividers: 198 and 458 at 1032 wide; the list 260 beside the 238 Library that opens over it. */
-.ui-workspace {
+/* The card's dividers: 198 and 458 at 1032 wide; the list 260 beside the 238 Library that opens over it.
+   Its reading puts a subheading on the paragraphs' 10 (31 pt from line to line on the iPhone, 32 on the iPad). */
+.ui-workspace, .editor {
   --ui-workspace-primary-width: clamp(165px, 19.2vw, 230px);
   --ui-workspace-list-width: clamp(226px, 25.2vw, 294px);
   --ui-workspace-medium-list-width: 260px;
   --ui-workspace-overlay-width: 238px;
+  --ui-prose-heading-gap: 10px;
 }
 
-/* Pane titles beside each other sit 6 lower on a 57 pt bar, as on the iPad card, the count 8 closer under its title */
+/* Pane titles beside each other sit 6 low on a 57 pt bar, as on the iPad card (the reader's hairline at 56); the count
+   10 up into the bar under its title, centred at 57, so the list's hairline falls at 80. The count is words only: it lets
+   presses through to the bar's buttons it overlaps. */
 @media (width >= 700px) {
-  .ui-workspace-pane .ui-title-bar:first-child { min-height: 57px; padding-block-start: 6px; }
-  .count { margin-block-start: -8px; }
+  .ui-workspace { --ui-title-bar-height: 57px; --ui-title-bar-padding-top: 6px; }
+  .count { margin-block-start: -10px; pointer-events: none; }
 }
 
-/* Library: rows 12 in from the pane and 10 under its title; TAGS in footnote capitals over the row text */
+/* Library: rows 12 in from the pane and 10 under its title; TAGS 9 under All Skills, on the row text */
 .library { padding: 10px 12px 12px; }
-.tags { margin-block-start: 9px; }
-.tags .ui-section-header { padding-inline: 12px; font: var(--fleet-font-footnote); text-transform: uppercase; letter-spacing: .04em; }
+.tags { margin-block-start: 9px; --ui-section-header-inset: 12px; }
 /* A tag keeps its name in the narrower wide Library (900 to 1031): the row insets and gaps shrink towards 4 */
 @media (900px <= width < 1032px) {
-  .library .ui-list-row {
+  .library {
     --narrowing: min(8px, calc((1032px - 100vw) / 12));
-    padding-inline: calc(12px - var(--narrowing));
-    column-gap: max(4px, calc(10px - var(--narrowing)));
+    --ui-list-sidebar-row-padding: 7px calc(12px - var(--narrowing));
+    --ui-list-sidebar-row-gap: max(4px, calc(10px - var(--narrowing)));
   }
 }
 
-/* The list and reader heads end in the iPad card's hairline */
-@media (width >= 700px) {
-  .pane-head { border-block-end: 1px solid var(--ui-workspace-separator); }
-}
-
-/* List: the count under its title; search and rows 10 in from the pane; the card's 38 pt tiles */
-.count { margin: 0 16px 13px; font: var(--fleet-font-subheadline); }
+/* List: the count under its title; search and rows 10 in from the pane; the card's 38 pt tiles, Footnote 13/18
+   descriptions and its 119 pt row pitch */
+.count { margin-inline: 16px; margin-block-end: 13px; font: var(--fleet-font-subheadline); }
 .search { display: flex; margin: 0 10px 10px; }
-.items { padding: 10px 10px 24px; --ui-icon-tile-size: 38px; }
+.items {
+  padding: 10px 10px 24px; --ui-icon-tile-size: 38px;
+  --ui-list-subtitle-font-size: 13px; --ui-list-subtitle-line-height: 18px; --ui-list-media-row-padding: 11px 10px 10px;
+}
 
 /* Reader: 20 in, 20 between groups; the 48 pt tile beside the Title 1 name and its file; Headline group titles;
    the tags 8 under the description; the 32 pt Preview/Source across the column, 17 under Files and 14 over the text */
-.reader { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; padding: 21px 20px 32px; }
+.reader {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; padding: 21px 20px 32px;
+  --ui-section-header-font-size: 17px; --ui-section-header-line-height: 22px;
+}
 .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
   --ui-icon-tile-size: 48px; --ui-icon-tile-radius: 12px; }
 .hero-title { font: var(--fleet-font-title1); }
-.reader .ui-section-header { font: var(--fleet-font-headline); }
 .properties .ui-action-bar { margin-block-start: 8px; }
-.mode { display: flex; --ui-m-segmented-control-height: 32px; }
+.mode { display: flex; }
 .reader .mode { margin-block: -3px -6px; }
 
 /* A file's path in mono, cut in the middle so its name stays (decision 009) */
@@ -59,16 +63,7 @@
 .source-line > :first-child { text-align: end; }
 .source-line > :last-child { white-space: pre-wrap; }
 
-/* Phone reader bar (the iPhone card): the title centred between the round buttons */
-@media (width < 700px) {
-  .reader-bar { position: relative; }
-  .reader-bar .ui-title-bar-title { position: absolute; inset-inline: 116px; text-align: center; pointer-events: none; }
-}
-
 /* The prototype's full-screen editor: Cancel, the file and Save over the mode, the text and its count */
-dialog.editor { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 20px 12px; border: 0; border-radius: 0; }
 .editor-form { display: flex; flex-direction: column; gap: 12px; height: 100%; }
-.editor .ui-title-bar { padding-inline: 0; }
-.editor .ui-title-bar-title { text-align: center; }
-.editor textarea { flex: 1; min-height: 0; padding: 0; border: 0; resize: none; background: none; font: var(--fleet-font-mono); }
-.editor .preview { flex: 1; min-height: 0; overflow: auto; }
+.editor :is(.draft, .preview) { flex: 1; min-height: 0; }
+.editor .preview { overflow: auto; }
